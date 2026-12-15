@@ -104,6 +104,7 @@ Capturas em `docs/evidencias/E5-telas/`: aba de riscos de Matemática III até o
 |---|---|
 | `test.ps1` (ruff, formatação, bandit, pytest com cobertura, pip-audit) | 5 etapas OK; **639 passed, 1 skipped** (a rotina de capturas); cobertura **100%** (3449 linhas, 776 desvios) |
 | `makemigrations --check` | Nenhuma mudança pendente |
+| CI (commit `9e3e8c3`) | [run 49442003633](https://github.com/acacio18/projeto-2/actions/runs/49442003633): success, 639 testes, cobertura 100% |
 | pip-audit | Nenhuma vulnerabilidade conhecida, depois de atualizar o `filelock` e o Django |
 
 ## Pendências
