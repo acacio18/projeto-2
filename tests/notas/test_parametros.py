@@ -34,7 +34,7 @@ def test_valores_iniciais_do_regimento():
         "FREQUENCIA_MINIMA_PERCENTUAL": 75,
         "ALERTA_CONSELHO_PERCENTUAL": 30,
     }
-    assert ParametroRegra.objects.count() == 19
+    assert ParametroRegra.objects.count() == 22  # 19 da E2 (notas/0003) + 3 da E5 (notas/0005)
     assert all(p.fundamento for p in ParametroRegra.objects.all())
 
 

@@ -26,7 +26,13 @@ Em desenvolvimento. Etapas concluídas:
   - situação projetada de cada aluno pelas regras do Regimento, com motivo e artigo;
   - faltas que ainda cabem até o limite e posição na turma.
 
-Próxima: E5 (alunos em risco, comparações, projeções e recomendações).
+- **E5, learning analytics:**
+  - na aba **Riscos e recomendações** do diário, o nível de risco de cada aluno pela qualidade da nota, com os motivos;
+  - quanto falta para a média 70 (e quando vai depender da Avaliação Final) e sugestões pedagógicas com fundamento;
+  - em **Diários → Comparar diários**, turmas, disciplinas e anos lado a lado;
+  - um modelo estatístico opcional, desligado até haver histórico real.
+
+Próxima: E6 (painéis com gráficos).
 
 ## Documentação
 

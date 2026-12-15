@@ -17,7 +17,7 @@ def carregar(em=None) -> Parametros:
         except ParametroRegra.DoesNotExist:
             continue
         valor = parametro.valor_convertido
-        if campo == "faixas_desempenho":
+        if campo in {"faixas_desempenho", "risco_limites"}:
             valor = tuple(int(limite) for limite in valor.split(";"))
         valores[campo] = valor
         if not parametro.confirmada:

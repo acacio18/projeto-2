@@ -169,6 +169,10 @@ EMAIL_HOST_PASSWORD = ler_segredo("DJANGO_EMAIL_SENHA_ARQUIVO")
 # por onde o administrador acessou. Serve para o link abrir em outro computador.
 ENDERECO_PUBLICO = env("DJANGO_ENDERECO_PUBLICO", default="").rstrip("/")
 
+# Modelo estatístico opcional da E5 (regressão logística treinada com anos anteriores). Desligado por
+# padrão: só faz sentido com histórico real de pelo menos 2 anos (docs/design/formulas-e-indicadores.md).
+ANALYTICS_MODELO_ESTATISTICO = env.bool("ANALYTICS_MODELO_ESTATISTICO", default=False)
+
 # Executável do Tesseract OCR (precisa do idioma "por" instalado).
 TESSERACT_CMD = env("TESSERACT_CMD", default=r"C:\Program Files\Tesseract-OCR\tesseract.exe")
 

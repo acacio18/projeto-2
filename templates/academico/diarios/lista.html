@@ -9,6 +9,7 @@
   </div>
   <div class="acoes acoes--compactas">
     <a class="botao" href="{% url 'importacoes:enviar' %}">{% icone "upload" %}<span>Enviar boletins</span></a>
+    <a class="botao botao--secundario" href="{% url 'diarios:comparar' %}">{% icone "layout-dashboard" %}<span>Comparar diários</span></a>
     {% if pode_cadastrar %}<a class="botao botao--secundario" href="{% url 'diarios:novo' %}">{% icone "plus" %}<span>Novo diário</span></a>{% endif %}
   </div>
 </div>

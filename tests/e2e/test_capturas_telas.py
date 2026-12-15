@@ -222,3 +222,15 @@ def test_capturas(page, live_server):
             _preparar(page, largura, tema)  # largura antes de abrir: o pulo para #abas depende dela
             page.goto(f"{base}/diarios/{v_mat.diario_id}/?importacao={v_mat.pk}{aba}#abas")
             page.screenshot(path=str(Path(PASTA) / f"{nome}-{largura}-{tema}.png"))
+
+    # --- E5: riscos e recomendações (Matemática III no meio do ano, com notas faltando) ---
+    meio = simulados.ate_o_bimestre(matematica, 2, simulados.NOTAS_FALTANDO)
+    v_meio = versoes.registrar_versao(por=professora, dados=meio, bimestre_corte=2, sha256="6" * 64)
+    page.goto(f"{base}/diarios/{v_meio.diario_id}/?importacao={v_meio.pk}&aba=riscos")
+    for largura, tema in [(1440, "claro"), (1440, "escuro"), (375, "claro")]:
+        _foto_da_secao(page, "section[aria-labelledby=titulo-riscos]", "29-riscos", largura, tema)
+
+    # --- E5: comparação entre diários (Análise e Projeto de Sistema × Matemática III) ---
+    page.goto(f"{base}/diarios/comparar/?diarios={diario.pk}&diarios={v_mat.diario_id}")
+    for largura, tema in [(1440, "claro"), (1440, "escuro"), (375, "claro")]:
+        _foto(page, "30-comparar", largura, tema)

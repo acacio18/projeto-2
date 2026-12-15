@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% load interface %}
+{% block titulo %}Comparar diários{% endblock %}
+{% block conteudo %}
+<a class="voltar" href="{% if atalho %}{% url 'diarios:detalhe' atalho.base.pk %}?aba=indicadores#abas{% else %}{% url 'diarios:lista' %}{% endif %}">{% icone "arrow-left" %}{% if atalho %}{{ atalho.base.disciplina.nome }}{% else %}Diários{% endif %}</a>
+<div class="cabecalho-pagina">
+  <div>
+    <h1>Comparar diários</h1>
+    <p>{% if atalho and atalho.titulo %}{{ atalho.titulo }}.{% else %}Escolha dois ou mais diários.{% endif %} Cada um entra com a versão vigente das notas, e só os diários que você pode ver aparecem.</p>
+  </div>
+</div>
+
+{% if resultado %}
+  {% if resultado.linhas|length < 2 %}
+  <div class="alerta alerta--info" role="status">{% icone "info" %}<p>Só há um diário com notas nesta comparação. Escolha outros abaixo para comparar.</p></div>
+  {% endif %}
+  {% if resultado.cortes_diferentes %}
+  <div class="alerta alerta--aviso" role="status">{% icone "triangle-alert" %}<p>Os diários estão em bimestres diferentes: a média de um ano completo (MD) é comparada com a média até o bimestre de corte dos outros. Leia com cuidado.</p></div>
+  {% endif %}
+
+  <section class="bloco" aria-labelledby="titulo-lado-a-lado">
+    <h2 class="subtitulo" id="titulo-lado-a-lado">Lado a lado</h2>
+    <div class="tabela-rolavel">
+      <table class="tabela tabela--cartoes tabela--comparacao">
+        <caption class="so-leitor">Indicadores de cada diário comparado e distribuição das notas</caption>
+        <thead><tr><th scope="col">Diário</th><th scope="col" class="numero">Até</th><th scope="col" class="numero">Alunos</th><th scope="col" class="numero">Média</th><th scope="col" class="numero">Diferença</th><th scope="col" class="numero">Mediana</th><th scope="col" class="numero">Desvio</th><th scope="col" class="numero">% com 70+</th><th scope="col" class="numero">% abaixo de 40</th><th scope="col">Distribuição (0 a 100)</th></tr></thead>
+        <tbody>
+          {% for l in resultado.linhas %}
+          <tr>
+            <td class="tabela__principal"><a href="{% url 'diarios:detalhe' l.diario.pk %}?aba=indicadores#abas">{{ l.rotulo }}</a>{% if l.poucos_alunos %} <span class="etiqueta etiqueta--aviso">{% icone "triangle-alert" %}menos de {{ resultado.n_minimo }} alunos</span>{% endif %}</td>
+            <td class="numero" data-rotulo="Até">{% if l.corte == 4 %}MD{% else %}{{ l.corte }}º bim.{% endif %}</td>
+            <td class="numero" data-rotulo="Alunos">{{ l.n }}</td>
+            <td class="numero forte" data-rotulo="Média">{{ l.media }}</td>
+            <td class="numero" data-rotulo="Diferença">{{ l.diferenca|default:"–" }}</td>
+            <td class="numero" data-rotulo="Mediana">{{ l.mediana }}</td>
+            <td class="numero" data-rotulo="Desvio">{{ l.desvio }}</td>
+            <td class="numero" data-rotulo="% com 70+">{{ l.satisfatorio }}{% if l.satisfatorio != "–" %}%{% endif %}</td>
+            <td class="numero" data-rotulo="% abaixo de 40">{{ l.critico }}{% if l.critico != "–" %}%{% endif %}</td>
+            <td data-rotulo="Distribuição">{% if l.caixa %}{% with c=l.caixa %}
+              <svg class="boxplot" viewBox="-2 0 104 14" role="img" aria-label="{{ c.descricao }}" preserveAspectRatio="none">
+                <title>{{ c.descricao }}</title>
+                <line class="boxplot__referencia" x1="70" x2="70" y1="0" y2="14"/>
+                <line class="boxplot__bigode" x1="{{ c.minimo }}" x2="{{ c.maximo }}" y1="7" y2="7"/>
+                <line class="boxplot__bigode" x1="{{ c.minimo }}" x2="{{ c.minimo }}" y1="4" y2="10"/>
+                <line class="boxplot__bigode" x1="{{ c.maximo }}" x2="{{ c.maximo }}" y1="4" y2="10"/>
+                <rect class="boxplot__caixa" x="{{ c.q1 }}" y="2" width="{{ c.largura }}" height="10"/>
+                <line class="boxplot__mediana" x1="{{ c.mediana }}" x2="{{ c.mediana }}" y1="2" y2="12"/>
+              </svg>{% endwith %}{% else %}–{% endif %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="nota">“Diferença” é a média do diário menos a média de todos os alunos juntos ({{ resultado.media_do_conjunto }}). No desenho, a caixa vai do 1º ao 3º quartil, o traço dentro dela é a mediana, as pontas são a menor e a maior nota, e a linha tracejada marca 70. Não há teste estatístico aqui: com turmas de 30 a 40 alunos, diferenças de poucos pontos podem ser acaso.</p>
+  </section>
+
+  <section class="bloco" aria-labelledby="titulo-evolucao">
+    <h2 class="subtitulo" id="titulo-evolucao">Evolução por bimestre (média da turma)</h2>
+    <div class="tabela-rolavel">
+      <table class="tabela tabela--estatisticas tabela--evolucao">
+        <caption class="so-leitor">Média da turma em cada bimestre, por diário</caption>
+        <thead><tr><th scope="col">Diário</th><th scope="col" class="numero">1º bim.</th><th scope="col" class="numero">2º bim.</th><th scope="col" class="numero">3º bim.</th><th scope="col" class="numero">4º bim.</th></tr></thead>
+        <tbody>
+          {% for l in resultado.linhas %}
+          <tr><th scope="row">{{ l.rotulo }}</th>{% for m in l.medias_por_etapa %}<td class="numero">{{ m }}</td>{% endfor %}</tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  {% if resultado.sem_versao %}
+  <p class="nota">Sem notas vigentes, ficaram de fora: {% for d in resultado.sem_versao %}{{ d.disciplina.nome }} ({{ d.codigo }}){% if not forloop.last %}, {% endif %}{% endfor %}.</p>
+  {% endif %}
+{% endif %}
+
+<details class="recolhivel"{% if not resultado %} open{% endif %}>
+  <summary>{% if resultado %}Escolher outros diários{% else %}Escolher os diários{% endif %}</summary>
+  {% if opcoes %}
+  <form method="get" action="{% url 'diarios:comparar' %}">
+    <fieldset class="escolha-diarios">
+      <legend class="so-leitor">Diários com notas vigentes</legend>
+      {% for o in opcoes %}
+      <label class="escolha-diarios__item"><input type="checkbox" name="diarios" value="{{ o.diario.pk }}"{% if o.marcado %} checked{% endif %}> {{ o.rotulo }}</label>
+      {% endfor %}
+    </fieldset>
+    <button type="submit" class="botao">{% icone "layout-dashboard" %}<span>Comparar</span></button>
+  </form>
+  {% else %}
+  <p class="nota">Ainda não há diários com notas vigentes para comparar.</p>
+  {% endif %}
+</details>
+{% endblock %}

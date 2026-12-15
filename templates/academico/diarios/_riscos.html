@@ -1,0 +1,88 @@
+{% load interface %}
+<section class="bloco" aria-labelledby="titulo-riscos">
+  <div class="cabecalho-pagina">
+    <div>
+      <h2 id="titulo-riscos">Riscos e recomendações {% if selecionada.numero_versao %}da versão {{ selecionada.numero_versao }}{% else %}das notas aguardando confirmação{% endif %}</h2>
+      <p>Estimativas de apoio, com as notas até o {{ riscos.corte }}º bimestre. Os níveis seguem a qualidade da nota: 80 ou mais, adequado; de 70 a 79, atenção; de 40 a 69, risco moderado; de 30 a 39, risco alto; abaixo de 30, risco crítico. Faltas, quedas bruscas e notas que faltam podem aumentar o nível. As recomendações são sugestões: a decisão pedagógica é sua.</p>
+    </div>
+  </div>
+
+  <div class="grade-indicadores">
+    <section class="cartao" aria-labelledby="titulo-niveis">
+      <h3 class="cartao__titulo" id="titulo-niveis">{% icone "users" %}Estudantes por nível</h3>
+      <ul class="lista-contagem">
+        {% for n in riscos.niveis %}
+        <li><span class="etiqueta etiqueta--{{ n.estilo }}">{% icone n.icone %}{{ n.rotulo }}</span><span class="numero forte">{{ n.quantidade }}</span></li>
+        {% endfor %}
+      </ul>
+      <p class="nota">Cancelados ficam de fora.</p>
+    </section>
+
+    <section class="cartao cartao--largo" aria-labelledby="titulo-sugestoes-turma">
+      <h3 class="cartao__titulo" id="titulo-sugestoes-turma">{% icone "users" %}Sugestões para a turma</h3>
+      {% if riscos.sugestoes_da_turma %}
+      <ul class="lista-sugestoes">
+        {% for s in riscos.sugestoes_da_turma %}
+        <li><strong>{{ s.titulo }}.</strong> {{ s.texto }} <span class="fundamento">{{ s.fundamento }}</span></li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="nota">Nenhuma sugestão para a turma como um todo neste momento.</p>
+      {% endif %}
+    </section>
+  </div>
+
+  {% if riscos.modelo %}
+  <div class="alerta alerta--info" role="status">
+    {% icone "info" %}
+    {% if riscos.modelo.disponivel %}
+    <p><strong>Modelo estatístico (experimental):</strong> treinado com os anos {{ riscos.modelo.anos_de_treino }} e testado em {{ riscos.modelo.ano_de_teste }} (AUC {{ riscos.modelo.auc }}, {{ riscos.modelo.n_teste }} alunos). A “chance” de cada estudante é a estimativa de a média da disciplina ficar abaixo de 70, a partir das notas e faltas até agora. É um apoio a mais: não substitui o nível de risco nem a decisão do professor.</p>
+    {% else %}
+    <p><strong>Modelo estatístico:</strong> ligado, mas sem histórico suficiente neste curso (pelo menos 2 anos anteriores com boletins completos) ou sem qualidade mínima na validação. Por isso não aparece.</p>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <h3 class="subtitulo">Estudantes que pedem atenção ({{ riscos.em_risco|length }})</h3>
+  {% if riscos.em_risco %}
+  <div class="tabela-rolavel">
+    <table class="tabela tabela--cartoes tabela--riscos">
+      <caption class="so-leitor">Estudantes em atenção ou em risco, do maior para o menor nível, com motivos, projeção e sugestões</caption>
+      <thead><tr><th scope="col" class="numero">#</th><th scope="col">Estudante</th><th scope="col">Nível</th><th scope="col">Por quê</th><th scope="col">{% if riscos.completo %}Situação{% else %}Para chegar a 70{% endif %}</th><th scope="col">Sugestões mais urgentes</th></tr></thead>
+      <tbody>
+        {% for a in riscos.em_risco %}
+        <tr>
+          <td class="numero" data-rotulo="#">{{ a.ordem }}</td>
+          <td class="tabela__principal">{{ a.nome }}<span class="nota-matricula">média {{ a.referencia_formatada }}{% if a.chance is not None %} · chance estimada de ficar abaixo de 70: {{ a.chance }}%{% endif %}</span></td>
+          <td data-rotulo="Nível"><span class="etiqueta etiqueta--{{ a.estilo_do_risco }}">{% icone a.icone_do_risco %}{{ a.risco.rotulo }}</span></td>
+          <td data-rotulo="Por quê"><ul class="motivos">{% for m in a.risco.motivos %}<li>{{ m.texto }}{% if m.fundamento %} <span class="fundamento">{{ m.fundamento }}</span>{% endif %}</li>{% endfor %}</ul></td>
+          <td data-rotulo="{% if riscos.completo %}Situação{% else %}Para chegar a 70{% endif %}"><span class="texto-celula">{% if a.projecao %}{{ a.projecao.texto }}{% else %}{{ a.situacao.rotulo }}: {{ a.situacao.motivo }}{% endif %}</span></td>
+          <td data-rotulo="Sugestões mais urgentes">{% if a.sugestoes %}<ul class="motivos">{% for s in a.sugestoes %}<li>{{ s.titulo }}</li>{% endfor %}</ul>{% else %}–{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="nota">Nenhum estudante em atenção ou em risco nesta versão.</p>
+  {% endif %}
+
+  {% if riscos.sem_risco %}
+  <details class="recolhivel">
+    <summary>Estudantes em nível adequado ({{ riscos.sem_risco|length }})</summary>
+    <ul class="lista-simples lista-simples--colunas">
+      {% for a in riscos.sem_risco %}<li>{{ a.ordem }}. {{ a.nome }} <span class="nota-matricula">média {{ a.referencia_formatada }}{% for s in a.sugestoes %} · {{ s.titulo }}{% endfor %}</span></li>{% endfor %}
+    </ul>
+  </details>
+  {% endif %}
+
+  {% if riscos.legenda %}
+  <h3 class="subtitulo">O que cada sugestão quer dizer</h3>
+  <ul class="lista-sugestoes cartao">
+    {% for s in riscos.legenda %}
+    <li><strong>{{ s.titulo }}.</strong> {{ s.texto }} <span class="fundamento">{{ s.fundamento }}</span></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  <p class="nota">Referências: Black e Wiliam (1998), Assessment and classroom learning; Hattie e Timperley (2007), The power of feedback; Roediger e Karpicke (2006), Test-enhanced learning; Dunlosky et al. (2013), Improving students' learning with effective learning techniques; Topping (2005), Trends in peer learning.</p>
+</section>

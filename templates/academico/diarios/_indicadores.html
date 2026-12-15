@@ -6,6 +6,13 @@
       <p>Calculados com as notas até o {{ indicadores.corte }}º bimestre, sem os alunos cancelados{% if indicadores.tem_fora_das_comparacoes %} e sem os marcados “fora de rankings e comparações”{% endif %}. São estimativas de apoio: o resultado oficial é o do SUAP e o do Conselho de Classe.</p>
     </div>
   </div>
+  <p class="atalhos-comparacao">
+    <strong>Comparar com:</strong>
+    {% if diario.turma %}<a href="{% url 'diarios:comparar' %}?base={{ diario.pk }}&amp;modo=turma">outras disciplinas da turma</a>{% endif %}
+    <a href="{% url 'diarios:comparar' %}?base={{ diario.pk }}&amp;modo=disciplina">outras turmas desta disciplina</a>
+    <a href="{% url 'diarios:comparar' %}?base={{ diario.pk }}&amp;modo=anos">outros anos</a>
+    <a href="{% url 'diarios:comparar' %}">escolher diários</a>
+  </p>
 
   {% if indicadores.alertas_do_conselho %}
   <div class="alerta alerta--aviso" role="status">

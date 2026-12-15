@@ -28,6 +28,9 @@ class Parametros:
     alerta_conselho_percentual: int = 30  # Art. 64
     rendimento_satisfatorio_minimo: int = 70  # Art. 64 (PRC-05)
     faixas_desempenho: tuple[int, ...] = (40, 70, 86)  # PRC-06 (critério exploratório)
+    risco_limites: tuple[int, ...] = (30, 40, 70, 80)  # PRC-07: crítico, alto, moderado, atenção (E5)
+    risco_queda_pontos: int = 15  # queda entre bimestres que pede atenção (E5)
+    comparacao_n_minimo: int = 5  # grupos menores levam aviso nas comparações (E5)
     pendentes: frozenset[str] = field(default_factory=frozenset)
 
     @property
@@ -59,4 +62,7 @@ CHAVES = {
     "alerta_conselho_percentual": "ALERTA_CONSELHO_PERCENTUAL",
     "rendimento_satisfatorio_minimo": "RENDIMENTO_SATISFATORIO_MINIMO",
     "faixas_desempenho": "FAIXAS_DESEMPENHO",
+    "risco_limites": "RISCO_LIMITES",
+    "risco_queda_pontos": "RISCO_QUEDA_PONTOS",
+    "comparacao_n_minimo": "COMPARACAO_N_MINIMO",
 }

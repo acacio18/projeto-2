@@ -1242,3 +1242,130 @@ table {
     display: none;
   }
 }
+
+/* ---------- Riscos e recomendações (E5) ---------- */
+@media (min-width: 1024px) {
+  .cartao--largo {
+    grid-column: span 2;
+  }
+}
+.lista-sugestoes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+}
+ul.lista-sugestoes.cartao {
+  padding: var(--espaco-4) var(--espaco-5);
+}
+.fundamento {
+  display: block;
+  margin-top: var(--espaco-1);
+  color: var(--cor-texto-secundario);
+  font-size: var(--texto-12);
+}
+.motivos {
+  margin: 0;
+  padding-left: var(--espaco-4);
+  max-width: 28rem;
+}
+.motivos li + li {
+  margin-top: var(--espaco-1);
+}
+.tabela--riscos td {
+  vertical-align: top;
+}
+.texto-celula {
+  display: block;
+  max-width: 22rem;
+}
+.recolhivel {
+  margin: var(--espaco-4) 0;
+  padding: var(--espaco-3) var(--espaco-4);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-grande);
+  background: var(--cor-superficie);
+}
+.recolhivel summary {
+  cursor: pointer;
+  font-weight: 600;
+  min-height: var(--altura-toque);
+  display: flex;
+  align-items: center;
+}
+.lista-simples--colunas {
+  columns: 18rem;
+  column-gap: var(--espaco-6);
+}
+@media (max-width: 767px) {
+  .tabela--riscos td {
+    flex-wrap: wrap;
+  }
+  .tabela--riscos .motivos,
+  .tabela--riscos .texto-celula {
+    flex-basis: 100%;
+    max-width: none;
+    text-align: left;
+  }
+}
+.lista-simples--colunas li {
+  break-inside: avoid;
+  justify-content: flex-start;
+}
+
+/* ---------- Comparação de diários (E5) ---------- */
+.boxplot {
+  display: block;
+  width: 16rem;
+  max-width: 100%;
+  height: 1.75rem;
+}
+.boxplot line,
+.boxplot rect {
+  vector-effect: non-scaling-stroke;
+  stroke-width: 1.5;
+}
+.boxplot__bigode {
+  stroke: var(--cor-texto-secundario);
+}
+.boxplot__caixa {
+  fill: var(--cor-sucesso-fundo);
+  stroke: var(--cor-marca);
+}
+.boxplot__mediana {
+  stroke: var(--cor-texto);
+  stroke-width: 2.5;
+}
+.boxplot__referencia {
+  stroke: var(--cor-aviso);
+  stroke-dasharray: 2 2;
+}
+.escolha-diarios {
+  border: 0;
+  margin: var(--espaco-3) 0;
+  padding: 0;
+  columns: 22rem;
+  column-gap: var(--espaco-6);
+}
+.escolha-diarios__item {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  min-height: var(--altura-toque);
+  break-inside: avoid;
+  cursor: pointer;
+}
+.atalhos-comparacao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2) var(--espaco-4);
+  margin: 0 0 var(--espaco-4);
+}
+.tabela--evolucao tbody th {
+  white-space: normal; /* nome do diário longo: quebra a linha em vez de empurrar os números para fora */
+  min-width: 9rem;
+  max-width: 16rem;
+}

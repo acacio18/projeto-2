@@ -30,5 +30,5 @@ def test_migracoes_da_e2_descem_e_sobem():
     call_command("migrate", "academico", "zero", verbosity=0)
     call_command("migrate", verbosity=0)
     assert _gatilhos() >= GATILHOS
-    assert ParametroRegra.objects.count() == 19
+    assert ParametroRegra.objects.count() == 22  # 19 da E2 + 3 da E5
     call_command("makemigrations", "--check", "--dry-run", verbosity=0)

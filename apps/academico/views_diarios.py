@@ -16,7 +16,7 @@ from django.views.decorators.http import require_http_methods, require_POST
 from apps.academico import servicos
 from apps.academico.formularios import FiltroDiarios, FormularioDiario
 from apps.academico.models import Diario
-from apps.analytics import apresentacao
+from apps.analytics import apresentacao, modelo
 from apps.analytics.servicos import indicadores_da_versao
 from apps.contas import escopo
 from apps.importacao import servicos as versoes
@@ -83,7 +83,7 @@ def lista(request):
     return render(request, "academico/diarios/lista.html", contexto)
 
 
-ABAS = {"notas", "indicadores"}
+ABAS = {"notas", "indicadores", "riscos"}
 
 
 @login_required
@@ -110,14 +110,19 @@ def detalhe(request, pk):
         "pendentes": pendentes,
         "selecionada": selecionada,
         "aba": aba,
-        "parametro_da_aba": "&aba=indicadores" if aba == "indicadores" else "",
+        "parametro_da_aba": f"&aba={aba}" if aba != "notas" else "",
         "linhas": consultas.linhas_da_versao(selecionada) if selecionada and aba == "notas" else [],
-        "indicadores": apresentacao.para_a_tela(indicadores_da_versao(selecionada))
-        if selecionada and aba == "indicadores"
-        else None,
+        "indicadores": None,
+        "riscos": None,
         "pode_cuidar": versoes.pode_cuidar_do_diario(request.user, diario),
         "pode_editar": escopo.pode_gerenciar_curso(request.user, diario.curso),
     }
+    if selecionada and aba == "indicadores":
+        contexto["indicadores"] = apresentacao.para_a_tela(indicadores_da_versao(selecionada))
+    elif selecionada and aba == "riscos":
+        dados = indicadores_da_versao(selecionada)
+        estatistico = modelo.probabilidades(selecionada, dados)
+        contexto["riscos"] = apresentacao.riscos_para_a_tela(dados, estatistico)
     return render(request, "academico/diarios/detalhe.html", contexto)
 
 

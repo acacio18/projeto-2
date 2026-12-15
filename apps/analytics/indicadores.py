@@ -9,12 +9,15 @@ from dataclasses import asdict
 from decimal import Decimal
 
 from apps.notas import consultas
+from dominio.analise import projecao as projecoes
+from dominio.analise import recomendacoes as sugestoes
+from dominio.analise import risco as riscos
 from dominio.estatistica import descritiva, recuperacao
 from dominio.regras import frequencia, medias
 from dominio.regras.parametros import Parametros
 from dominio.regras.situacao import ROTULOS, Codigo, Componente, situacao_do_componente
 
-VERSAO_DO_CALCULO = "2"
+VERSAO_DO_CALCULO = "3"  # 3: risco, projeção e recomendações (E5)
 ROTULOS_DO_RESUMO = [
     ("n", "Alunos com nota"),
     ("ausentes", "Sem nota"),
@@ -112,6 +115,20 @@ def calcular(importacao, p: Parametros) -> dict:
             if linha.cancelado
             else frequencia.situacao_de_frequencia(aulas_dadas, aulas_previstas, faltas, p)
         )
+        risco = projecao = None
+        recomendacoes = []
+        if not linha.cancelado:
+            risco = riscos.avaliar(notas, referencia, p, freq, corte=corte)
+            projecao = None if completo else projecoes.projetar(notas, p)
+            recomendacoes = sugestoes.para_o_estudante(
+                risco,
+                notas,
+                p,
+                corte=corte,
+                projecao=projecao,
+                codigo_da_situacao=situacao.codigo.value,
+                frequencia=freq,
+            )
         alunos.append(
             {
                 "ordem": linha.ordem,
@@ -139,6 +156,16 @@ def calcular(importacao, p: Parametros) -> dict:
                     "abaixo_do_minimo": freq.abaixo_do_minimo,
                     "em_alerta": freq.em_alerta,
                 },
+                "risco": _texto_risco(risco),
+                "projecao": None
+                if projecao is None
+                else {
+                    "caso": projecao.caso.value,
+                    "texto": projecao.texto,
+                    "media_necessaria": _texto(projecao.media_necessaria),
+                    "af_se_mantiver": projecao.af_se_mantiver,
+                },
+                "recomendacoes": [r.codigo for r in recomendacoes],
             }
         )
 
@@ -171,6 +198,15 @@ def calcular(importacao, p: Parametros) -> dict:
     notas_dos_que_contam = [[Decimal(n) if n is not None else None for n in a["notas"]] for a in contam]
     entre = recuperacao.entre_bimestres(notas_dos_que_contam, meta=p.media_recuperacao_bimestral)
     na_af = recuperacao.na_avaliacao_final(trios_da_af, meta=p.media_final_aprovacao)
+    recomendacoes_da_turma = sugestoes.para_a_turma(
+        alerta_do_conselho=any(c["conselho"] and c["conselho"]["dispara"] for c in colunas),
+        media_da_turma=resumo_da_referencia.media,
+        coeficiente_de_variacao=resumo_da_referencia.coeficiente_de_variacao,
+        recuperacao_casos=entre.casos,
+        recuperacao_percentual=entre.percentual,
+        p=p,
+    )
+    niveis = [a["risco"]["nivel"] for a in alunos if a["risco"]]
     contagem = {}
     for aluno in alunos:
         rotulo = aluno["situacao"]["rotulo"]
@@ -193,7 +229,30 @@ def calcular(importacao, p: Parametros) -> dict:
             if ROTULOS[c] in contagem
         ],
         "recuperacao": {"entre_bimestres": _texto_indice(entre), "na_avaliacao_final": _texto_indice(na_af)},
+        "riscos": [
+            {
+                "nivel": n.value,
+                "codigo": n.name,
+                "rotulo": riscos.ROTULOS[n],
+                "quantidade": niveis.count(n.value),
+            }
+            for n in sorted(riscos.Nivel, reverse=True)
+        ],
+        "recomendacoes_da_turma": [r.codigo for r in recomendacoes_da_turma],
         "pendentes": sorted(p.pendentes),
+    }
+
+
+def _texto_risco(risco) -> dict | None:
+    if risco is None:
+        return None
+    return {
+        "nivel": risco.nivel.value,
+        "codigo": risco.nivel.name,
+        "rotulo": risco.rotulo,
+        "motivos": [
+            {"nivel": m.nivel.value, "texto": m.texto, "fundamento": m.fundamento} for m in risco.motivos
+        ],
     }
 
 

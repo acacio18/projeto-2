@@ -101,3 +101,69 @@ O boletim não traz a nota da recuperação bimestral separada, só a nota já r
 - os alunos fora das comparações.
 
 Os snapshots antigos ficam como histórico do que foi mostrado.
+
+## Learning analytics (E5, `dominio/analise`)
+
+Tudo nesta seção é **estimativa de apoio**, com o motivo à mostra. A decisão é do professor e do Conselho de Classe.
+
+### Nível de risco (ID 8, `risco.avaliar`)
+
+O critério principal é a **qualidade da nota**, na escala definida pelo usuário em 14/11/2026. Os limites ficam no parâmetro `RISCO_LIMITES` = 30;40;70;80.
+
+| Nível | Nota | Leitura |
+|---|---|---|
+| Adequado | ≥ 80 | bom a ótimo |
+| Atenção | [70, 80) | na média, mas sem folga ("mais ou menos") |
+| Risco moderado | [40, 70) | abaixo de 70: algo está acontecendo |
+| Risco alto | [30, 40) | abaixo de 40: está indo mal |
+| Risco crítico | < 30 | situação péssima |
+
+A nota avaliada é a de referência: a MD, com o ano completo, ou a média até o corte. Se a última nota lançada estiver numa faixa pior, vale a pior. Outros fatores só **aumentam** o nível:
+
+| Fator | Nível mínimo | Fundamento |
+|---|---|---|
+| Rendimento nulo em todas as etapas lançadas | crítico | Art. 95 |
+| Faltas acima de 25% das aulas previstas | crítico | Arts. 77, 94 I e 95 |
+| Faltas acima da metade das permitidas | moderado | Art. 77 |
+| Queda de 15 pontos ou mais entre bimestres seguidos (`RISCO_QUEDA_PONTOS`) | atenção | proposta do projeto, ajustável |
+| Etapa até o corte sem nota | atenção | Arts. 59 a 61 (reposição) |
+
+### Projeção (ID 25, `projecao.projetar`)
+
+- **Média necessária** nos bimestres restantes = (70 × 4 − soma das notas lançadas) ÷ bimestres restantes. Uma etapa já passada sem nota conta como restante, porque pode ser reposta.
+- **Já garantida:** a média necessária é ≤ 0.
+- **Alcançável:** a média necessária é ≤ 100. O texto diz se o ritmo atual basta e, se não, de quanto precisaria na AF mantendo a média atual (Anexo 01).
+- **Depende da AF:** nem 100 nos restantes leva a média anual a 70. O texto mostra a média anual máxima possível e a AF necessária com a média atual. Se nem 100 na AF basta, a situação vai ao Conselho de Classe (Art. 89 §2).
+- **Sem projeção:** com o ano completo, a situação da E4 já diz o que falta.
+
+### Recomendações (ID 26, `recomendacoes`)
+
+O catálogo foi escrito pelo projeto (PRC-15). Cada sugestão tem um fundamento:
+- **no Regimento:** Arts. 59 a 64, 88 a 92 e 95, e o Anexo 01;
+- **na pesquisa educacional:** Black e Wiliam (1998), Hattie e Timperley (2007), Roediger e Karpicke (2006), Dunlosky et al. (2013) e Topping (2005).
+
+Como funcionam:
+- **Prioridade:** as sugestões disparam por regra, da mais urgente para a menos urgente: frequência, Conselho, Avaliação Final, nota ausente, recuperação do bimestre, queda e devolutiva/estudo ativo.
+- **Exibição:** a tela mostra as **3 mais urgentes** por estudante. O texto completo fica numa legenda única.
+- **Para a turma:** há sugestões quando o alerta do Art. 64 dispara, quando a média da turma fica abaixo de 70, quando o CV passa de 30% (turma heterogênea) e quando menos da metade se recupera entre bimestres (com pelo menos 5 casos).
+
+### Comparações (ID 9, `comparacao.comparar`)
+
+- **O que entra:** a versão vigente de cada diário, sempre dentro do escopo de quem pede.
+- **O que se compara:** os mesmos indicadores da E4 para cada diário e a diferença da média de cada um para a média de todos os alunos juntos.
+- **Avisos:** grupos com menos de `COMPARACAO_N_MINIMO` (5) alunos levam aviso, e diários em bimestres de corte diferentes também.
+- **Boxplot:** mínima, Q1, mediana, Q3 e máxima numa escala de 0 a 100, com uma linha em 70.
+- **Sem teste de significância**, para não apresentar acaso como conclusão.
+- **Atalhos:** outras disciplinas da mesma turma, outras turmas da mesma disciplina no mesmo ano e a mesma disciplina em outros anos.
+
+### Modelo estatístico opcional (ID 25, camada b, `modelo`)
+
+**Desligado por padrão.** Liga-se com `ANALYTICS_MODELO_ESTATISTICO=True` no `.env`.
+
+- **Variáveis:** média até o corte, última nota lançada e proporção de faltas sobre as aulas dadas.
+- **Desfecho:** MD final < 70.
+- **Dados de treino:** os alunos de anos anteriores do mesmo curso, a partir das versões completas e vigentes, recortados no mesmo bimestre.
+- **Método:** regressão logística por mínimos quadrados reponderados, com penalidade L2 de 0,1 que não se aplica ao intercepto.
+- **Validação temporal:** treina nos anos antigos e testa no mais recente.
+- **Quando aparece:** com 2 anos ou mais, 30 alunos ou mais, os dois desfechos presentes e **AUC ≥ 0,7** na validação. Aí retreina com todos os anos e mostra a "chance estimada de ficar abaixo de 70" de cada estudante, junto com a AUC e os anos usados.
+- **Métricas calculadas:** AUC (Mann-Whitney), Brier, sensibilidade e especificidade no limiar de 50%.

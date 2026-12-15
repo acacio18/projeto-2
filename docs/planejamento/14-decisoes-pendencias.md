@@ -62,6 +62,20 @@ O usuário pediu que estas quatro pendências fossem resolvidas com base nas inf
 | PRC-15 (recomendações, E5) | Criadas pelo projeto com base em conhecimento acadêmico atual, sem catálogo institucional. |
 | Índice de recuperação (ID 24) | Como o boletim não traz a nota da recuperação bimestral separada, o índice mede a recuperação entre bimestres (nota < 70 seguida de ≥ 70) e a recuperação na Avaliação Final (MF ≥ 50). Detalhes em `docs/design/formulas-e-indicadores.md`. |
 
+## Decisões da E5 (14/12/2026)
+
+- **PRC-07 (níveis de risco):** a escala do usuário virou o parâmetro `RISCO_LIMITES` = 30;40;70;80:
+  - < 30: crítico;
+  - [30, 40): alto;
+  - [40, 70): moderado;
+  - [70, 80): atenção;
+  - ≥ 80: adequado.
+
+  Frequência, queda de 15 pontos ou mais (`RISCO_QUEDA_PONTOS`, proposta do projeto), nota que falta e rendimento nulo só podem aumentar o nível.
+- **PRC-15 (recomendações):** catálogo escrito pelo projeto, com fundamento em cada item (Regimento ou pesquisa educacional citada). As sugestões são sempre "sugestão".
+- **Comparações:** grupos com menos de 5 alunos levam aviso (`COMPARACAO_N_MINIMO`). Não há teste de significância apresentado como conclusão.
+- **Modelo estatístico (ID 25, camada b):** implementado e testado com dados sintéticos, mas **desligado por padrão** (`ANALYTICS_MODELO_ESTATISTICO`). Ele só aparece com histórico real de 2 anos ou mais e AUC ≥ 0,7 na validação temporal.
+
 ## Domínios de e-mail do cadastro → **CONFIRMADA pelo usuário em 11/11/2026**
 
 - O cadastro aceita `@ifpb.edu.br` e `@academico.ifpb.edu.br`. Outros subdomínios (ex.: `@estudante.ifpb.edu.br`) continuam recusados.

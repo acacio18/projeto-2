@@ -5,6 +5,7 @@ from decimal import Decimal
 from django.template.defaultfilters import floatformat
 
 from apps.analytics.indicadores import ROTULOS_DO_RESUMO
+from dominio.analise.recomendacoes import CATALOGO
 
 # Código da situação projetada → (estilo da etiqueta, ícone). A cor nunca vem sozinha: há texto e ícone.
 ESTILOS = {
@@ -21,12 +22,26 @@ ESTILOS = {
 
 MODAS_LISTADAS = 3  # acima disso, a lista de modas não ajuda a ler a turma
 
+SUGESTOES_POR_ESTUDANTE = 3  # as mais urgentes; mais que isso polui a linha e dilui o foco
+
+# Nível de risco → (estilo da etiqueta, ícone). Texto e ícone acompanham sempre a cor.
+ESTILOS_DO_RISCO = {
+    "CRITICO": ("erro", "circle-alert"),
+    "ALTO": ("erro", "triangle-alert"),
+    "MODERADO": ("aviso", "triangle-alert"),
+    "ATENCAO": ("neutra", "info"),
+    "ADEQUADO": ("sucesso", "circle-check"),
+}
+
 
 def numero(valor, casas: str = "-2") -> str:
     """ "82.75" → "82,75"; "70" → "70"; vazio → "–"."""
     if valor is None:
         return "–"
-    return floatformat(Decimal(valor), casas)
+    texto = floatformat(Decimal(valor), casas)
+    if "," in texto and casas.startswith("-"):
+        texto = texto.rstrip("0").rstrip(",")  # 77,50 → 77,5 (sem zero sobrando)
+    return texto
 
 
 def _celula(chave: str, resumo: dict) -> str:
@@ -87,4 +102,51 @@ def para_a_tela(dados: dict) -> dict:
             }
             for nome, indice in dados["recuperacao"].items()
         },
+    }
+
+
+def _sugestoes(codigos) -> list[dict]:
+    return [
+        {
+            "codigo": c,
+            "titulo": CATALOGO[c].titulo,
+            "texto": CATALOGO[c].texto,
+            "fundamento": CATALOGO[c].fundamento,
+        }
+        for c in codigos
+        if c in CATALOGO
+    ]
+
+
+def riscos_para_a_tela(dados: dict, estatistico: dict | None = None) -> dict:
+    """Aba "Riscos e recomendações": estudantes do maior para o menor risco e as sugestões usadas."""
+    estudantes = []
+    for aluno in dados["alunos"]:
+        if aluno["risco"] is None:
+            continue
+        estilo, icone = ESTILOS_DO_RISCO[aluno["risco"]["codigo"]]
+        estudantes.append(
+            aluno
+            | {
+                "estilo_do_risco": estilo,
+                "icone_do_risco": icone,
+                "referencia_formatada": numero(aluno["referencia"]),
+                "sugestoes": _sugestoes(aluno["recomendacoes"][:SUGESTOES_POR_ESTUDANTE]),
+                "chance": (estatistico or {}).get("chances", {}).get(aluno["ordem"]),
+            }
+        )
+    estudantes.sort(key=lambda a: (-a["risco"]["nivel"], Decimal(a["referencia"] or 0), a["ordem"]))
+    usadas = dict.fromkeys(s["codigo"] for a in estudantes for s in a["sugestoes"])
+    return {
+        "corte": dados["corte"],
+        "completo": dados["completo"],
+        "em_risco": [a for a in estudantes if a["risco"]["codigo"] != "ADEQUADO"],
+        "sem_risco": [a for a in estudantes if a["risco"]["codigo"] == "ADEQUADO"],
+        "niveis": [
+            n | dict(zip(("estilo", "icone"), ESTILOS_DO_RISCO[n["codigo"]], strict=True))
+            for n in dados["riscos"]
+        ],
+        "sugestoes_da_turma": _sugestoes(dados["recomendacoes_da_turma"]),
+        "legenda": _sugestoes(usadas),
+        "modelo": estatistico,
     }

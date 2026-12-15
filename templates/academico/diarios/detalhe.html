@@ -71,6 +71,7 @@
 <nav class="abas" id="abas" aria-label="Conteúdo do diário">
   <a class="abas__aba" href="?importacao={{ selecionada.pk }}#abas"{% if aba == "notas" %} aria-current="page"{% endif %}>{% icone "file-text" %}<span>Notas do boletim</span></a>
   <a class="abas__aba" href="?importacao={{ selecionada.pk }}&amp;aba=indicadores#abas"{% if aba == "indicadores" %} aria-current="page"{% endif %}>{% icone "layout-dashboard" %}<span>Análise e indicadores</span></a>
+  <a class="abas__aba" href="?importacao={{ selecionada.pk }}&amp;aba=riscos#abas"{% if aba == "riscos" %} aria-current="page"{% endif %}>{% icone "triangle-alert" %}<span>Riscos e recomendações</span></a>
 </nav>
 {% if aba == "notas" %}
 <section class="bloco" aria-labelledby="titulo-notas">
@@ -131,8 +132,10 @@
     </table>
   </div>
 </section>
-{% else %}
+{% elif aba == "indicadores" %}
 {% include "academico/diarios/_indicadores.html" %}
+{% else %}
+{% include "academico/diarios/_riscos.html" %}
 {% endif %}
 {% endif %}
 {% endblock %}
