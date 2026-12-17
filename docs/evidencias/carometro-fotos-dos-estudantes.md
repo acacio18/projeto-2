@@ -54,3 +54,4 @@ Pedido do usuário em 17/12/2026: enviar, junto com os boletins, o carômetro da
   - botão com a foto nas três abas, e só para quem tem foto.
 - **`test_clicar_no_nome_mostra_a_foto_do_carometro` (Chromium):** o clique abre o cartão, a foto carrega de verdade (`naturalWidth > 0`) e o Esc fecha.
 - **Capturas** em `docs/evidencias/carometro-telas/`, nos temas claro e escuro e no celular, revisadas. Ajuste feito na revisão: no celular, o cartão herdava o negrito da célula da tabela.
+- **Verificações:** `test.ps1` com as 5 etapas OK; **651 passed, 1 skipped**; cobertura **100%**. CI (commit `be7e491`): [run 50145870481](https://github.com/acacio18/projeto-2/actions/runs/50145870481), success.
