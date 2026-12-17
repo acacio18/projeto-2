@@ -153,3 +153,22 @@ def importacoes_visiveis(usuario):
     return Importacao.objects.filter(
         Q(enviada_por=usuario) | Q(diario__in=diarios_visiveis(usuario))
     ).distinct()
+
+
+def pode_ver_foto(usuario, foto) -> bool:
+    """Foto do carômetro (dado pessoal de adolescente): só quem vê algum diário do estudante, quem enviou
+    o carômetro ou o administrador. Fora disso, a view responde 404 (não revela que a foto existe)."""
+    if not esta_ativo(usuario):
+        return False
+    if pode_gerenciar_usuarios(usuario) or foto.enviada_por_id == usuario.pk:
+        return True
+    return diarios_visiveis(usuario).filter(matriculas__estudante__matricula=foto.matricula).exists()
+
+
+def matriculas_com_foto(matriculas) -> set[str]:
+    """Das matrículas dadas (todas de diários que a pessoa já vê), as que têm foto do carômetro."""
+    from apps.academico.models import FotoEstudante  # importação tardia, como acima
+
+    return set(
+        FotoEstudante.objects.filter(matricula__in=list(matriculas)).values_list("matricula", flat=True)
+    )

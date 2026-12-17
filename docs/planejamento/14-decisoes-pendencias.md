@@ -76,6 +76,14 @@ O usuário pediu que estas quatro pendências fossem resolvidas com base nas inf
 - **Comparações:** grupos com menos de 5 alunos levam aviso (`COMPARACAO_N_MINIMO`). Não há teste de significância apresentado como conclusão.
 - **Modelo estatístico (ID 25, camada b):** implementado e testado com dados sintéticos, mas **desligado por padrão** (`ANALYTICS_MODELO_ESTATISTICO`). Ele só aparece com histórico real de 2 anos ou mais e AUC ≥ 0,7 na validação temporal.
 
+## Carômetro e fotos dos estudantes (17/12/2026)
+
+- **Pedido do usuário:** enviar o carômetro da turma (PDF padrão do SUAP) junto com os boletins e mostrar a foto do aluno ao clicar no nome.
+- **Ligação:** a foto é ligada ao aluno pela matrícula.
+- **Proteção:** as fotos são dados pessoais de adolescentes (LGPD, Art. 14). Ficam na mídia privada e só são entregues a quem vê algum diário do aluno, a quem enviou o carômetro ou ao administrador.
+- **Uso com dados reais:** depende da orientação institucional (PRC-14).
+- **Material de teste:** o carômetro simulado usa rostos desenhados pelo programa, e não fotos de pessoas reais ou personagens com direito autoral.
+
 ## Domínios de e-mail do cadastro → **CONFIRMADA pelo usuário em 11/11/2026**
 
 - O cadastro aceita `@ifpb.edu.br` e `@academico.ifpb.edu.br`. Outros subdomínios (ex.: `@estudante.ifpb.edu.br`) continuam recusados.

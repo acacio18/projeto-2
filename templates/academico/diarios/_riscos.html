@@ -53,7 +53,7 @@
         {% for a in riscos.em_risco %}
         <tr>
           <td class="numero" data-rotulo="#">{{ a.ordem }}</td>
-          <td class="tabela__principal">{{ a.nome }}<span class="nota-matricula">média {{ a.referencia_formatada }}{% if a.chance is not None %} · chance estimada de ficar abaixo de 70: {{ a.chance }}%{% endif %}</span></td>
+          <td class="tabela__principal">{% include "parciais/aluno.html" with nome=a.nome matricula=a.matricula %}<span class="nota-matricula">média {{ a.referencia_formatada }}{% if a.chance is not None %} · chance estimada de ficar abaixo de 70: {{ a.chance }}%{% endif %}</span></td>
           <td data-rotulo="Nível"><span class="etiqueta etiqueta--{{ a.estilo_do_risco }}">{% icone a.icone_do_risco %}{{ a.risco.rotulo }}</span></td>
           <td data-rotulo="Por quê"><ul class="motivos">{% for m in a.risco.motivos %}<li>{{ m.texto }}{% if m.fundamento %} <span class="fundamento">{{ m.fundamento }}</span>{% endif %}</li>{% endfor %}</ul></td>
           <td data-rotulo="{% if riscos.completo %}Situação{% else %}Para chegar a 70{% endif %}"><span class="texto-celula">{% if a.projecao %}{{ a.projecao.texto }}{% else %}{{ a.situacao.rotulo }}: {{ a.situacao.motivo }}{% endif %}</span></td>
@@ -71,7 +71,7 @@
   <details class="recolhivel">
     <summary>Estudantes em nível adequado ({{ riscos.sem_risco|length }})</summary>
     <ul class="lista-simples lista-simples--colunas">
-      {% for a in riscos.sem_risco %}<li>{{ a.ordem }}. {{ a.nome }} <span class="nota-matricula">média {{ a.referencia_formatada }}{% for s in a.sugestoes %} · {{ s.titulo }}{% endfor %}</span></li>{% endfor %}
+      {% for a in riscos.sem_risco %}<li>{{ a.ordem }}. {% include "parciais/aluno.html" with nome=a.nome matricula=a.matricula %} <span class="nota-matricula">média {{ a.referencia_formatada }}{% for s in a.sugestoes %} · {{ s.titulo }}{% endfor %}</span></li>{% endfor %}
     </ul>
   </details>
   {% endif %}

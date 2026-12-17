@@ -9,6 +9,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
+from apps.academico import fotos
 from apps.contas import escopo
 from apps.importacao import envio
 from apps.importacao.formularios import FormularioEnvio
@@ -62,6 +63,17 @@ def lista(request):
 def enviar(request):
     form = FormularioEnvio(request.POST or None, request.FILES or None)
     if request.method == "POST" and form.is_valid():
+        if form.cleaned_data["carometro"]:
+            try:
+                resultado = fotos.receber_carometro(
+                    por=request.user, arquivo_enviado=form.cleaned_data["carometro"], request=request
+                )
+            except ValidationError as erro:
+                form.add_error("carometro", " ".join(erro.messages))
+                return render(request, "importacao/enviar.html", {"form": form})
+            messages.success(request, resultado.mensagem)
+            if not form.cleaned_data["arquivos"]:
+                return redirect("importacoes:enviar")
         try:
             lote = envio.receber_envio(
                 por=request.user,

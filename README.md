@@ -32,6 +32,8 @@ Em desenvolvimento. Etapas concluídas:
   - em **Diários → Comparar diários**, turmas, disciplinas e anos lado a lado;
   - um modelo estatístico opcional, desligado até haver histórico real.
 
+- **Carômetro:** envie o carômetro da turma do SUAP junto com os boletins. Nas telas do diário, clicar no nome do aluno mostra a foto dele.
+
 Próxima: E6 (painéis com gráficos).
 
 ## Documentação

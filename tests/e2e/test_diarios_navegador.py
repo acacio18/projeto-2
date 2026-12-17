@@ -126,3 +126,29 @@ def test_abas_do_diario_no_navegador(page, live_server):
     )  # rolou até as abas
     page.get_by_role("link", name="Notas do boletim").click()
     expect(page.locator(".tabela--notas")).to_be_visible()
+
+
+def test_clicar_no_nome_mostra_a_foto_do_carometro(page, live_server, settings, tmp_path):
+    from django.core.files.uploadedfile import SimpleUploadedFile
+
+    from apps.academico import fotos
+    from tests.apoio import carometro_simulado
+
+    settings.MEDIA_ROOT = str(tmp_path / "midia")
+    professor = ProfessorFactory(email="prof@ifpb.edu.br")
+    importacao = versoes.registrar_versao(
+        por=professor, dados=carregar_gabarito(), bimestre_corte=4, sha256="a" * 64
+    )
+    pdf = carometro_simulado.gerar_pdf(tmp_path / "carometro.pdf")
+    fotos.receber_carometro(por=professor, arquivo_enviado=SimpleUploadedFile("c.pdf", pdf.read_bytes()))
+    _entrar(page, live_server.url, "prof@ifpb.edu.br")
+    page.goto(f"{live_server.url}/diarios/{importacao.diario_id}/")
+    page.get_by_role("button", name="Ver foto de Aline Santana Ramos de Jesus").click()
+    cartao = page.get_by_role("dialog", name="Foto de Aline Santana Ramos de Jesus")
+    expect(cartao).to_be_visible()
+    foto = cartao.get_by_role("img", name="Foto de Aline Santana Ramos de Jesus")
+    expect(foto).to_be_visible()
+    # a foto só é pedida quando o cartão abre (loading="lazy"); espera ela chegar de verdade
+    page.wait_for_function("img => img.complete && img.naturalWidth > 0", arg=foto.element_handle())
+    page.keyboard.press("Escape")
+    expect(cartao).to_be_hidden()

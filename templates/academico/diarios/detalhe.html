@@ -114,7 +114,7 @@
         {% for linha in linhas %}
         <tr{% if linha.cancelado %} class="linha-inativa"{% endif %}>
           <td class="numero">{{ linha.ordem }}</td>
-          <th scope="row">{{ linha.nome_no_boletim }}<span class="nota-matricula">{{ linha.matricula.estudante.matricula }}</span></th>
+          <th scope="row">{% include "parciais/aluno.html" with nome=linha.nome_no_boletim matricula=linha.matricula.estudante.matricula %}<span class="nota-matricula">{{ linha.matricula.estudante.matricula }}</span></th>
           <td>{% if linha.cancelado %}<span class="etiqueta etiqueta--neutra">{% icone "circle-x" %}{{ linha.situacao }}</span>{% else %}{{ linha.situacao }}{% endif %}</td>
           {% for b in linha.bimestres.all %}
           <td class="numero">{% if b.nota is None %}–{% else %}{{ b.nota|floatformat:"-2" }}{% endif %}</td>

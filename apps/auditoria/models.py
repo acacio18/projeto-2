@@ -35,6 +35,7 @@ class TipoEvento(models.TextChoices):
     COORDENACAO_REMOVIDA = "COORDENACAO_REMOVIDA", "Coordenador desvinculado de curso"
     IMPORTACAO_RECEBIDA = "IMPORTACAO_RECEBIDA", "Boletim em PDF recebido"
     IMPORTACAO_FALHOU = "IMPORTACAO_FALHOU", "Leitura de boletim falhou"
+    CAROMETRO_RECEBIDO = "CAROMETRO_RECEBIDO", "Carômetro da turma recebido (fotos dos estudantes)"
     VERSAO_REGISTRADA = "VERSAO_REGISTRADA", "Notas de um boletim registradas (aguardando confirmação)"
     VERSAO_CONFIRMADA = "VERSAO_CONFIRMADA", "Versão de notas confirmada"
     VERSAO_VIGENTE_ALTERADA = "VERSAO_VIGENTE_ALTERADA", "Versão vigente de um diário trocada"

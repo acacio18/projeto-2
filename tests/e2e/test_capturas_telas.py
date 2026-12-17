@@ -234,3 +234,20 @@ def test_capturas(page, live_server):
     page.goto(f"{base}/diarios/comparar/?diarios={diario.pk}&diarios={v_mat.diario_id}")
     for largura, tema in [(1440, "claro"), (1440, "escuro"), (375, "claro")]:
         _foto(page, "30-comparar", largura, tema)
+
+    # --- Carômetro: nome clicável com a foto do aluno ---
+    from django.core.files.uploadedfile import SimpleUploadedFile
+
+    from apps.academico import fotos
+    from tests.apoio import carometro_simulado
+
+    caro = carometro_simulado.gerar_pdf(Path(tempfile.mkdtemp()) / "carometro.pdf")
+    fotos.receber_carometro(por=professora, arquivo_enviado=SimpleUploadedFile("c.pdf", caro.read_bytes()))
+    for largura, tema in [(1440, "claro"), (1440, "escuro"), (375, "claro")]:
+        _preparar(page, largura, tema)
+        page.goto(f"{base}/diarios/{diario.pk}/?aba=riscos#abas")
+        page.get_by_role("button", name="Ver foto de Daniel Queiroz Dantas").first.click()
+        foto = page.get_by_role("dialog", name="Foto de Daniel Queiroz Dantas").get_by_role("img")
+        page.wait_for_function("img => img.complete && img.naturalWidth > 0", arg=foto.element_handle())
+        page.screenshot(path=str(Path(PASTA) / f"31-foto-do-aluno-{largura}-{tema}.png"))
+        page.keyboard.press("Escape")  # fecha o cartão: a próxima volta abre de novo

@@ -17,7 +17,7 @@ from dominio.regras import frequencia, medias
 from dominio.regras.parametros import Parametros
 from dominio.regras.situacao import ROTULOS, Codigo, Componente, situacao_do_componente
 
-VERSAO_DO_CALCULO = "3"  # 3: risco, projeção e recomendações (E5)
+VERSAO_DO_CALCULO = "4"  # 3: risco, projeção e recomendações (E5); 4: matrícula do aluno (fotos)
 ROTULOS_DO_RESUMO = [
     ("n", "Alunos com nota"),
     ("ausentes", "Sem nota"),
@@ -133,6 +133,7 @@ def calcular(importacao, p: Parametros) -> dict:
             {
                 "ordem": linha.ordem,
                 "nome": linha.nome_no_boletim,
+                "matricula": linha.matricula.estudante.matricula,
                 "cancelado": linha.cancelado,
                 "fora_das_comparacoes": linha.matricula.excluir_das_comparacoes,
                 "conta": conta,

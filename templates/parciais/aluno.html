@@ -1,0 +1,6 @@
+{% load interface %}{% if matricula in fotos %}<button type="button" class="aluno-com-foto" popovertarget="foto-{{ matricula }}" aria-label="Ver foto de {{ nome }}">{{ nome }}{% icone "user" %}</button><div popover id="foto-{{ matricula }}" class="cartao-aluno" role="dialog" aria-label="Foto de {{ nome }}">
+  <img class="cartao-aluno__foto" src="{% url 'foto_do_estudante' matricula %}" alt="Foto de {{ nome }}" width="225" height="300" loading="lazy" decoding="async">
+  <p class="cartao-aluno__nome">{{ nome }}</p>
+  <p class="cartao-aluno__matricula">Matrícula {{ matricula }}</p>
+  <button type="button" class="botao botao--secundario" popovertarget="foto-{{ matricula }}" popovertargetaction="hide">{% icone "x" %}<span>Fechar</span></button>
+</div>{% else %}{{ nome }}{% endif %}

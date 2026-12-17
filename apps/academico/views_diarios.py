@@ -117,6 +117,9 @@ def detalhe(request, pk):
         "pode_cuidar": versoes.pode_cuidar_do_diario(request.user, diario),
         "pode_editar": escopo.pode_gerenciar_curso(request.user, diario.curso),
     }
+    contexto["fotos"] = escopo.matriculas_com_foto(
+        diario.matriculas.values_list("estudante__matricula", flat=True)
+    )
     if selecionada and aba == "indicadores":
         contexto["indicadores"] = apresentacao.para_a_tela(indicadores_da_versao(selecionada))
     elif selecionada and aba == "riscos":

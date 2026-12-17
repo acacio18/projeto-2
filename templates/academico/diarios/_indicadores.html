@@ -87,7 +87,7 @@
         {% for aluno in indicadores.alunos %}
         <tr{% if aluno.cancelado %} class="linha-inativa"{% endif %}>
           <td class="numero" data-rotulo="#">{{ aluno.ordem }}</td>
-          <td class="tabela__principal">{{ aluno.nome }}{% if aluno.fora_das_comparacoes %} <span class="etiqueta etiqueta--neutra">fora das comparações</span>{% endif %}</td>
+          <td class="tabela__principal">{% include "parciais/aluno.html" with nome=aluno.nome matricula=aluno.matricula %}{% if aluno.fora_das_comparacoes %} <span class="etiqueta etiqueta--neutra">fora das comparações</span>{% endif %}</td>
           <td data-rotulo="Situação projetada"><span class="etiqueta etiqueta--{{ aluno.estilo }}">{% icone aluno.icone %}{{ aluno.situacao.rotulo }}</span><span class="motivo">{{ aluno.situacao.motivo }}{% if aluno.situacao.artigos %} ({{ aluno.situacao.artigos|join:", " }}){% endif %}</span></td>
           <td class="numero" data-rotulo="{% if indicadores.completo %}MD{% else %}Média até agora{% endif %}">{{ aluno.referencia_formatada }}</td>
           <td class="numero" data-rotulo="Posição">{% if aluno.posicao %}{{ aluno.posicao }}º{% else %}–{% endif %}</td>

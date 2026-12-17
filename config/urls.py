@@ -2,6 +2,7 @@
 
 from django.urls import include, path
 
+from apps.academico.views_fotos import foto
 from apps.ops.views import healthz
 from apps.paineis import views as paineis
 
@@ -13,5 +14,6 @@ urlpatterns = [
     path("diarios/", include("apps.academico.urls_diarios")),
     path("importacoes/", include("apps.importacao.urls")),
     path("cadastros/", include("apps.academico.urls_cadastros")),
+    path("estudantes/<str:matricula>/foto/", foto, name="foto_do_estudante"),
     path("healthz", healthz, name="healthz"),
 ]

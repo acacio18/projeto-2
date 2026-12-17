@@ -4,6 +4,8 @@ Os códigos são os do SUAP (curso "661", disciplina "TIN.0054", diário "70764"
 duplicatas quando o mesmo boletim, ou outro do mesmo diário, é importado de novo.
 """
 
+import uuid
+
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator, RegexValidator
@@ -240,3 +242,33 @@ class MatriculaDiario(models.Model):
 
     def __str__(self):
         return f"{self.estudante} em {self.diario.codigo}"
+
+
+def caminho_da_foto(instancia, nome_original):
+    # Nome aleatório na pasta privada de mídia: a foto só sai pela view com controle de escopo.
+    return f"fotos/{uuid.uuid4().hex}.jpg"
+
+
+class FotoEstudante(models.Model):
+    """Foto do estudante vinda do carômetro da turma do SUAP, ligada pela matrícula.
+
+    Não aponta para ``Estudante``: o carômetro pode chegar antes do boletim. A foto vale para o
+    estudante com a mesma matrícula assim que ele aparecer num diário. Uma foto por matrícula; um
+    carômetro novo substitui a anterior. É dado pessoal de adolescente (LGPD, Art. 14): fica fora
+    da pasta pública e só é mostrada a quem vê algum diário do estudante.
+    """
+
+    matricula = models.CharField("matrícula", max_length=20, unique=True)
+    nome_no_carometro = models.CharField("nome no carômetro", max_length=255, blank=True)
+    arquivo = models.FileField("foto", upload_to=caminho_da_foto)
+    enviada_por = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="fotos_enviadas"
+    )
+    atualizada_em = models.DateTimeField("atualizada em", auto_now=True)
+
+    class Meta:
+        verbose_name = "foto do estudante"
+        verbose_name_plural = "fotos dos estudantes"
+
+    def __str__(self):
+        return f"Foto da matrícula {self.matricula}"

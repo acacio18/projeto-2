@@ -17,6 +17,7 @@
       {% csrf_token %}
       {% include "parciais/campo.html" with campo=form.arquivos %}
       {% include "parciais/campo.html" with campo=form.bimestre_corte %}
+      {% include "parciais/campo.html" with campo=form.carometro %}
       <div class="acoes acoes--compactas">
         <button type="submit" class="botao" data-texto-enviando="Enviando…">
           <span class="botao__carregando" aria-hidden="true"></span>{% icone "upload" %}<span data-rotulo>Enviar e ler</span>
@@ -30,6 +31,7 @@
       <li>No SUAP, exporte o <strong>“Boletim de Notas do Diário”</strong> em PDF. Prefira o PDF original: ele é lido na hora e sem erro.</li>
       <li>PDF escaneado (foto ou digitalização) também funciona, por leitura óptica (OCR). Leva cerca de 20 segundos e pode errar algum número: o sistema avisa o que não fecha nas contas.</li>
       <li>Depois da leitura, confira as notas e confirme. Um envio novo do mesmo diário vira uma nova versão; as anteriores ficam guardadas.</li>
+      <li>Se quiser, envie também o <strong>carômetro da turma</strong> (PDF do SUAP). As fotos são ligadas aos alunos pela matrícula e aparecem ao clicar no nome deles. Só vê a foto quem tem acesso a algum diário do aluno.</li>
     </ol>
   </section>
 </div>

@@ -1369,3 +1369,67 @@ ul.lista-sugestoes.cartao {
   min-width: 9rem;
   max-width: 16rem;
 }
+
+/* ---------- Foto do estudante (carômetro): nome clicável que abre um cartão (popover nativo) ---------- */
+.aluno-com-foto {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-1);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  text-decoration: underline dotted var(--cor-marca);
+  text-underline-offset: 3px;
+}
+.aluno-com-foto:hover {
+  color: var(--cor-marca);
+}
+.aluno-com-foto .icone {
+  flex-shrink: 0;
+  width: 0.875rem;
+  height: 0.875rem;
+  color: var(--cor-marca);
+}
+.cartao-aluno {
+  width: min(18rem, calc(100vw - 2rem));
+  padding: var(--espaco-5);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-grande);
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  box-shadow: 0 20px 40px rgb(15 23 42 / 0.3); /* o cartão flutua sobre a página */
+  text-align: center;
+  font-weight: 400; /* não herda o negrito da célula da tabela no celular */
+  text-transform: none;
+  letter-spacing: normal;
+}
+.cartao-aluno::backdrop {
+  background: rgb(15 23 42 / 0.55);
+}
+.cartao-aluno__foto {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  margin: 0 0 var(--espaco-3);
+  border-radius: var(--raio);
+  background: var(--cor-superficie-alternativa);
+}
+.cartao-aluno__nome {
+  margin: 0;
+  font-size: var(--texto-18);
+  font-weight: 700;
+  line-height: 1.3;
+}
+.cartao-aluno__matricula {
+  margin: var(--espaco-1) 0 var(--espaco-4);
+  color: var(--cor-texto-secundario);
+  font-size: var(--texto-14);
+}
