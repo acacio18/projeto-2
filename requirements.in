@@ -10,6 +10,8 @@ djangorestframework
 drf-spectacular
 django-environ
 waitress
+# Arquivos estáticos servidos pelo próprio Django no servidor do Render (config/settings/render.py)
+whitenoise
 
 # Banco e fila (Django-Q2 com broker ORM no PostgreSQL)
 psycopg[binary]

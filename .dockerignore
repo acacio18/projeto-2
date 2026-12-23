@@ -1,0 +1,23 @@
+# Fora da imagem do servidor: segredos, ambiente local, dados e material de testes e documentação.
+.git
+.github
+.claude
+.venv
+venv
+.env
+.env.*
+media
+staticfiles
+backups
+**/__pycache__
+**/*.py[cod]
+.pytest_cache
+.ruff_cache
+.hypothesis
+.coverage
+htmlcov
+test-results
+playwright-report
+tests
+docs
+scripts

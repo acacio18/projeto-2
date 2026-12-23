@@ -9,3 +9,7 @@
 *.zip binary
 *.woff2 binary
 *.woff binary
+
+# Scripts e imagem do servidor Linux (Render): sempre com fim de linha LF, mesmo vindo do Windows.
+*.sh text eol=lf
+Dockerfile text eol=lf

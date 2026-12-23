@@ -165,6 +165,12 @@ def ler_segredo(variavel: str) -> str:
 
 EMAIL_HOST_PASSWORD = ler_segredo("DJANGO_EMAIL_SENHA_ARQUIVO")
 
+# Alternativa ao SMTP, para servidores que bloqueiam as portas de e-mail (Render grátis): um Apps Script
+# do Google recebe a mensagem por HTTPS (apps/ops/email_apps_script.py). A chave vem do ambiente do
+# servidor, nunca do repositório.
+EMAIL_APPS_SCRIPT_URL = env("DJANGO_EMAIL_APPS_SCRIPT_URL", default="")
+EMAIL_APPS_SCRIPT_CHAVE = env("DJANGO_EMAIL_APPS_SCRIPT_CHAVE", default="")
+
 # Endereço do site usado nos links dos e-mails (ex.: http://192.168.0.10:8000). Vazio: o endereço
 # por onde o administrador acessou. Serve para o link abrir em outro computador.
 ENDERECO_PUBLICO = env("DJANGO_ENDERECO_PUBLICO", default="").rstrip("/")

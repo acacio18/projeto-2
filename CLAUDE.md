@@ -117,6 +117,13 @@ $env:DJANGO_SETTINGS_MODULE='config.settings.prod'; .\.venv\Scripts\python manag
   - a foto só sai por `/estudantes/<matrícula>/foto/` (`views_fotos.foto`), para quem `escopo.pode_ver_foto` permite (dado de adolescente, LGPD);
   - nas abas do diário, o nome vira um botão com `popover` nativo (`templates/parciais/aluno.html`; o contexto precisa de `fotos`, de `escopo.matriculas_com_foto`);
   - o carômetro simulado (rostos desenhados pelo programa) fica em `docs/referencias/carometros/simulados/`. **Nunca** versione carômetro ou foto real.
+- **Servidor de testes no Render (pedido do usuário, 23/12/2026):** guia em `docs/implantacao/render.md`.
+  - imagem `Dockerfile` (Python 3.12.10, Tesseract com `por`), início por `deploy/iniciar.sh` (migrate, `preparar_admin`, `qcluster` em segundo plano, Waitress em `$PORT`); configurações em `config/settings/render.py`;
+  - sem disco permanente: PDFs e fotos no banco (`apps/ops/armazenamento.ArmazenamentoNoBanco`, tabela `ArquivoGuardado`); quem precisa de caminho copia o conteúdo para uma pasta temporária (como `tarefas.ler_arquivo_da_importacao`). Não use `.path` nem `.url` em arquivos enviados;
+  - sem SMTP: e-mail pelo Apps Script do Google (`apps/ops/email_apps_script.py`, modelo `docs/implantacao/enviar-email.gs`);
+  - banco no Neon (grátis, não expira), mesma região do Render (Virginia);
+  - segredos locais em `%USERPROFILE%\.suap_v2\` (`render_api_key.txt`, `neon_database_url.txt`, `apps_script_chave.txt`); no Render, só nas variáveis de ambiente do serviço;
+  - cada `git push` na `main` atualiza o serviço; confira o deploy pela API do Render.
 - **Demonstração:** `.\.venv\Scripts\python manage.py carregar_exemplo --email <professor>` carrega o boletim de exemplo em 2 versões.
 - **Fábricas de teste:** `tests/apoio/fabricas.py` (`ProfessorFactory`, `CoordenadorFactory`, `AdminFactory`, `CursoFactory`, `TurmaFactory`, `DisciplinaFactory`, `DiarioFactory`; senha padrão `SENHA_PADRAO`).
 - **Boletins de teste:** o gabarito JSON do boletim de exemplo fica em `tests/fixtures/boletins/` (detalhes no `README.md` dessa pasta). As fixtures `boletim_exemplo`, `gabarito_exemplo` e `boletim_digitalizado("300dpi" | "150dpi" | "300dpi_inclinado" | "300dpi_girado90")` estão em `tests/conftest.py`. As versões digitalizadas (só imagem, para OCR) são geradas na hora por `tests/apoio/digitalizacao.py` e não são versionadas. O código de apoio aos testes fica em `tests/apoio/`. Boletins simulados no mesmo modelo (4 disciplinas, cortes do 1º ao 4º bimestre e versões com notas faltando) ficam em `docs/referencias/boletins/simulados/`, gerados por `tests/apoio/boletins_simulados.py`, que troca só os valores sobre o PDF original.

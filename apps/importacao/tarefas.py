@@ -5,6 +5,8 @@ explicação). Nada vira versão vigente sem a confirmação do professor.
 """
 
 import logging
+import tempfile
+from pathlib import Path
 
 from django.conf import settings
 from django.core.exceptions import PermissionDenied, ValidationError
@@ -32,6 +34,19 @@ def falhar(importacao: Importacao, mensagem: str, relatorio: dict | None = None)
     )
 
 
+def ler_arquivo_da_importacao(importacao: Importacao):
+    """Lê o PDF guardado, venha ele do disco ou do banco (servidor sem disco permanente).
+
+    O leitor trabalha com um caminho de arquivo; por isso o conteúdo é copiado para uma pasta
+    temporária, apagada logo depois da leitura.
+    """
+    with tempfile.TemporaryDirectory(prefix="suap_v2_", ignore_cleanup_errors=True) as pasta:
+        caminho = Path(pasta) / "boletim.pdf"
+        with importacao.arquivo.open("rb") as origem:
+            caminho.write_bytes(origem.read())
+        return ler_boletim(str(caminho))
+
+
 def processar_importacao(importacao_id: int) -> str:
     atualizadas = Importacao.objects.filter(pk=importacao_id, status=StatusImportacao.RECEBIDA).update(
         status=StatusImportacao.PROCESSANDO
@@ -41,7 +56,7 @@ def processar_importacao(importacao_id: int) -> str:
     importacao = Importacao.objects.get(pk=importacao_id)
     relatorio: dict = {}
     try:
-        leitura = ler_boletim(importacao.arquivo.path)
+        leitura = ler_arquivo_da_importacao(importacao)
         problemas = validar(
             leitura.dados,
             bimestre_corte=importacao.bimestre_corte,

@@ -29,7 +29,7 @@ markers = [
 
 [tool.coverage.run]
 source = ["apps", "config", "dominio"]
-omit = ["**/migrations/**", "config/asgi.py", "config/wsgi.py", "config/settings/dev.py", "config/settings/prod.py"]
+omit = ["**/migrations/**", "config/asgi.py", "config/wsgi.py", "config/settings/dev.py", "config/settings/prod.py", "config/settings/render.py"]
 branch = true
 
 [tool.coverage.report]
