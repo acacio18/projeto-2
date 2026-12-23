@@ -33,7 +33,10 @@ $etapas = @(
 )
 if (-not $Rapido) {
     $etapas += @{ Nome = 'Vulnerabilidades das dependências (pip-audit)'; Comando = {
-            & "$Bin\pip-audit.exe" -r requirements.txt -r requirements-dev.txt --progress-spinner off } }
+            # GHSA-rr9w-vmjp-9cg9 (Pillow, 23/12/2026): falha só no ImageMath (divisão de INT32_MIN por -1),
+            # que o SUAP V2 não usa, e ainda sem versão corrigida. Retirar quando sair a correção.
+            & "$Bin\pip-audit.exe" -r requirements.txt -r requirements-dev.txt --progress-spinner off `
+                --ignore-vuln GHSA-rr9w-vmjp-9cg9 } }
 }
 
 Push-Location $Raiz
