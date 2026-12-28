@@ -198,6 +198,12 @@ IMPORTACAO_LOTE_MAXIMO_MB = env.int("IMPORTACAO_LOTE_MAXIMO_MB", default=100)
 # Resolução do OCR (PDF escaneado). 300 dpi é o recomendado pelo Tesseract.
 IMPORTACAO_OCR_DPI = env.int("IMPORTACAO_OCR_DPI", default=300)
 
+# --- Relatórios e exportações (E7) -------------------------------------------------------------
+# PDF com mais linhas de notas (estudante × disciplina) que isto é gerado na fila, não na hora.
+RELATORIOS_LINHAS_NA_HORA = env.int("RELATORIOS_LINHAS_NA_HORA", default=400)
+# O arquivo gerado na fila tem dados de estudantes: é apagado depois deste prazo.
+RELATORIOS_VALIDADE_HORAS = env.int("RELATORIOS_VALIDADE_HORAS", default=24)
+
 # Fila de tarefas (Django-Q2 com o próprio PostgreSQL como fila; sem Redis). Em desenvolvimento, o
 # scripts\dev.ps1 sobe o "qcluster" junto com o servidor. Uma leitura com OCR leva cerca de 20 s.
 Q_CLUSTER = {

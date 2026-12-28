@@ -40,7 +40,9 @@ Em desenvolvimento. Etapas concluídas:
   - o **painel do estudante** (clique no nome): notas, frequência, situação, risco, posição na turma sem nomes dos colegas e sugestões;
   - gráficos na aba de análise do diário (distribuição, faixas, evolução, dispersão e ranking), o **histórico** das versões com o que mudou e filtros de turma, disciplina e bimestre na lista de diários.
 
-Próxima: E7 (relatórios e exportações).
+- **E7, relatórios e exportações:** o botão **Exportar** no diário, na turma e no estudante gera o relatório em **PDF**, **Excel**, **CSV** ou **JSON**, com os mesmos números da tela. Cada um só exporta o que pode ver, e cada arquivo gerado fica na auditoria.
+
+Próxima: E8 (API e documentação).
 
 ## Documentação
 
@@ -50,6 +52,7 @@ Próxima: E7 (relatórios e exportações).
 - [Diretrizes de UI/UX](docs/planejamento/16-diretrizes-ui-ux.md) e [design system](docs/design/design-system.md) (cores oficiais do IF, tipografia, componentes)
 - [Modelo de dados](docs/design/modelo-de-dados.md) (diagrama e garantias do banco)
 - [Fórmulas, regras e indicadores](docs/design/formulas-e-indicadores.md) (como cada número é calculado)
+- [Formatos de exportação](docs/design/formatos-de-exportacao.md) (o que há em cada arquivo)
 - [Evidências por etapa](docs/evidencias/)
 
 ## Stack prevista

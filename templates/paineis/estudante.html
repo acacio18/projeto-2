@@ -9,6 +9,7 @@
     <h1>{{ estudante.nome }}</h1>
     <p>Matrícula {{ estudante.matricula }}{% for t in turmas %} · turma {{ t.identificador }} ({{ t.ano_letivo }}){% endfor %}.{% if atualizado_em %} <span class="carimbo">Notas confirmadas até {{ atualizado_em|date:"d/m/Y \à\s H:i" }}.</span>{% endif %}</p>
   </div>
+  {% if atualizado_em %}<div class="acoes acoes--compactas cabecalho-estudante__acoes"><a class="botao botao--secundario" href="{% url 'relatorios:estudante' estudante.matricula %}">{% icone "download" %}<span>Exportar</span></a></div>{% endif %}
 </div>
 
 <p class="nota">Painel de acompanhamento para professores e coordenação, com as notas do SUAP, que são as oficiais. Situação, risco e posição são estimativas de apoio: o resultado é do Conselho de Classe.{% if so_os_seus %} Aqui estão só as disciplinas que você pode ver.{% endif %}</p>

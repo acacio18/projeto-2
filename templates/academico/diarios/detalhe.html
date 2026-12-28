@@ -11,6 +11,7 @@
   <div class="acoes acoes--compactas">
     {% if pode_cuidar %}<a class="botao" href="{% url 'importacoes:enviar' %}">{% icone "upload" %}<span>Enviar boletim</span></a>{% endif %}
     <a class="botao botao--secundario" href="{% url 'paineis:historico' diario.pk %}">{% icone "history" %}<span>Histórico</span></a>
+    {% if selecionada.numero_versao %}<a class="botao botao--secundario" href="{% url 'relatorios:diario' diario.pk %}{% if not selecionada.vigente %}?importacao={{ selecionada.pk }}{% endif %}">{% icone "download" %}<span>Exportar</span></a>{% endif %}
     {% if pode_editar %}<a class="botao botao--secundario" href="{% url 'diarios:editar' diario.pk %}">{% icone "pencil" %}<span>Editar diário</span></a>{% endif %}
   </div>
 </div>

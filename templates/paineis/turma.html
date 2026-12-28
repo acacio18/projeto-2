@@ -10,6 +10,7 @@
   </div>
   <div class="acoes acoes--compactas">
     {% with primeira=colunas.0 %}{% if primeira %}<a class="botao botao--secundario" href="{% url 'diarios:comparar' %}?base={{ primeira.diario.pk }}&amp;modo=turma">{% icone "layout-dashboard" %}<span>Comparar disciplinas</span></a>{% endif %}{% endwith %}
+    {% if resumo.com_notas %}<a class="botao botao--secundario" href="{% url 'relatorios:turma' turma.pk %}">{% icone "download" %}<span>Exportar</span></a>{% endif %}
   </div>
 </div>
 

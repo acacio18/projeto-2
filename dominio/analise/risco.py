@@ -8,7 +8,7 @@ bimestres, nota que falta e rendimento nulo só podem **aumentar** o nível, sem
 
 from collections.abc import Sequence
 from dataclasses import dataclass
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 from enum import IntEnum
 
 from dominio.regras.frequencia import SituacaoDeFrequencia
@@ -75,7 +75,9 @@ def nivel_da_nota(nota: Numero, p: Parametros) -> Nivel:
 
 
 def _br(valor: Decimal) -> str:
-    return format(valor.normalize(), "f").replace(".", ",")
+    """Até 2 casas, como as notas na tela ("48,33"): a média de 3 bimestres pode ser uma dízima."""
+    curto = valor.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP).normalize()
+    return format(curto, "f").replace(".", ",")
 
 
 def avaliar(

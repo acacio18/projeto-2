@@ -45,6 +45,12 @@ def test_risco_pela_media_e_pela_ultima_nota():
     assert {m.tipo for m in pior.motivos} >= {"ULTIMA_NOTA", "MEDIA", "QUEDA"}  # caiu 40 pontos
 
 
+def test_motivo_mostra_a_media_com_ate_2_casas():
+    """A média de 3 bimestres pode ser uma dízima (145 / 3): na tela aparecia "48,333333..."."""
+    r = risco.avaliar([50, 20, 75, None], D(145) / 3, P, corte=3)
+    assert any(m.texto.startswith("Média 48,33:") for m in r.motivos)
+
+
 def test_queda_brusca_sobe_para_atencao():
     r = risco.avaliar([100, 85, None, None], D("92.5"), P, corte=2)  # caiu 15
     assert r.nivel == Nivel.ATENCAO

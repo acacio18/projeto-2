@@ -18,6 +18,7 @@ factory-boy
 hypothesis
 pytest-playwright
 axe-playwright-python  # verificação de acessibilidade (axe-core) nos testes de navegador
+jsonschema  # confere o JSON exportado contra o esquema publicado (E7)
 
 # Segurança
 bandit

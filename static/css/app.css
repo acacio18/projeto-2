@@ -1951,3 +1951,31 @@ ul.grade-cartoes {
   color: var(--cor-texto-secundario);
   font-size: var(--texto-14);
 }
+
+/* ---------- E7: relatórios e exportações ---------- */
+.formatos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: var(--espaco-4);
+  margin: var(--espaco-5) 0;
+  padding: 0;
+  list-style: none;
+}
+.formatos > .cartao + .cartao {
+  margin-top: 0;
+}
+.formato {
+  display: flex;
+  flex-direction: column;
+}
+.formato p {
+  margin: 0 0 var(--espaco-4);
+  color: var(--cor-texto-secundario);
+  font-size: var(--texto-14);
+}
+.formato .botao {
+  margin-top: auto; /* os botões ficam alinhados, seja qual for o tamanho do texto */
+}
+.cabecalho-estudante__acoes {
+  margin-left: auto;
+}

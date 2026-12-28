@@ -5,6 +5,7 @@ nada aqui recalcula nota, situação ou risco por conta própria.
 """
 
 import datetime
+import unicodedata
 from decimal import Decimal
 
 from apps.analytics import parametros
@@ -14,6 +15,12 @@ from apps.importacao.models import Importacao
 from dominio.regras.situacao import Codigo, Situacao
 
 NIVEIS_DE_RISCO_ALTO = {"ALTO", "CRITICO"}
+
+
+def ordem_alfabetica(nome: str) -> str:
+    """Chave para ordenar nomes em português: "Érica" fica entre "Eduardo" e "Felipe", não no fim."""
+    letras = unicodedata.normalize("NFKD", nome)
+    return "".join(c for c in letras if not unicodedata.combining(c)).casefold()
 
 
 def regras_do_ano(ano: int):

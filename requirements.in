@@ -27,8 +27,7 @@ pypdfium2
 pytesseract
 Pillow
 
-# Estatística, gráficos e exportações
+# Estatística e exportações (os gráficos são desenhados pelo próprio sistema: SVG na tela, ReportLab no PDF)
 numpy
-matplotlib
 reportlab
 openpyxl

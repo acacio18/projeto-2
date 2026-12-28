@@ -21,6 +21,7 @@ from apps.paineis.comum import (
     etiqueta_da_situacao,
     etiqueta_do_risco,
     legenda_das_faixas,
+    ordem_alfabetica,
     regras_do_ano,
     situacao,
 )
@@ -43,6 +44,7 @@ def _coluna(diario, vigente, dados, p) -> dict:
         "completo": dados["completo"],
         "media": resumo.media,
         "media_formatada": numero(resumo.media),
+        "percentual_satisfatorio": resumo.percentual_satisfatorio,
         "satisfatorio": numero(resumo.percentual_satisfatorio, "-1"),
         "alertas": alertas,
         "em_risco": em_risco,
@@ -72,6 +74,7 @@ def painel_da_turma(usuario, turma) -> dict:
                 {"matricula": aluno["matricula"], "nome": aluno["nome"], "celulas": {}, "situacoes": []},
             )
             linha["celulas"][indice] = {
+                "referencia": aluno["referencia"],
                 "valor": numero(aluno["referencia"]),
                 "abaixo": aluno["referencia"] is not None
                 and Decimal(aluno["referencia"]) < p.rendimento_satisfatorio_minimo,
@@ -99,7 +102,7 @@ def painel_da_turma(usuario, turma) -> dict:
                 "situacao_do_ano": etiqueta_da_situacao(do_ano),
             }
         )
-    linhas.sort(key=lambda linha: (-linha["abaixo"], -linha["em_risco"], linha["nome"]))
+    linhas.sort(key=lambda linha: (-linha["abaixo"], -linha["em_risco"], ordem_alfabetica(linha["nome"])))
 
     com_notas = [c for c in colunas if c["tem_notas"]]
     return {

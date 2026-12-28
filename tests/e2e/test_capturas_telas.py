@@ -280,3 +280,30 @@ def test_capturas_dos_paineis(page, live_server):
         page.goto(base + caminho)
         for largura, tema in [(1440, "claro"), (1440, "escuro"), (375, "claro")]:
             _foto(page, nome, largura, tema)
+
+
+def test_capturas_da_exportacao(page, live_server, settings, tmp_path):
+    """E7: escolha do formato, relatório na fila e pronto, e os botões "Exportar"."""
+    from tests.e2e.test_paineis_navegador import _entrar as entrar_no_painel
+    from tests.e2e.test_paineis_navegador import _escola
+    from tests.e2e.test_relatorios_navegador import _caminhos
+
+    settings.MEDIA_ROOT = str(tmp_path)
+    escola = _escola()
+    entrar_no_painel(page, live_server.url, "coord@ifpb.edu.br")
+    turma, diario, estudante, na_fila, pronto, falhou = _caminhos(escola)
+    telas = [
+        (turma, "50-exportar-turma"),
+        (diario, "51-exportar-diario"),
+        (estudante, "52-exportar-estudante"),
+        (na_fila, "53-relatorio-na-fila"),
+        (pronto, "54-relatorio-pronto"),
+        (falhou, "55-relatorio-falhou"),
+        (f"/estudantes/{escola['aluno'].matricula}/", "56-estudante-com-exportar"),
+        (f"/diarios/{escola['diarios'][3].pk}/", "57-diario-com-exportar"),
+        (f"/turmas/{escola['turma'].pk}/", "58-turma-com-exportar"),
+    ]
+    for caminho, nome in telas:
+        page.goto(live_server.url + caminho)
+        for largura, tema in [(1440, "claro"), (1440, "escuro"), (375, "claro")]:
+            _foto(page, nome, largura, tema)

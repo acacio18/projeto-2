@@ -1,0 +1,1588 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:suap-v2:relatorio:v1",
+  "title": "Relatório do SUAP V2, versão 1",
+  "description": "JSON exportado para um diário, uma turma ou um estudante. Números arredondados como na tela (2 casas nas notas, 1 nos percentuais); null é ausente, não zero. Tudo com “estimada”, risco, posição, projeção e sugestões é estimativa de apoio pedagógico.",
+  "type": "object",
+  "required": [
+    "esquema",
+    "versao_do_esquema",
+    "tipo",
+    "gerado_em",
+    "gerado_por",
+    "aviso",
+    "regras",
+    "fontes"
+  ],
+  "properties": {
+    "esquema": {
+      "const": "suap-v2/relatorio"
+    },
+    "versao_do_esquema": {
+      "const": 1
+    },
+    "tipo": {
+      "enum": [
+        "diario",
+        "turma",
+        "estudante"
+      ]
+    },
+    "gerado_em": {
+      "type": "string",
+      "description": "Data e hora, com fuso.",
+      "format": "date-time"
+    },
+    "gerado_por": {
+      "type": "string",
+      "description": "Nome de quem gerou."
+    },
+    "aviso": {
+      "type": "string",
+      "description": "Aviso de que as análises são estimativas."
+    },
+    "regras": {
+      "description": "Uma por ano letivo.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/regras"
+      },
+      "minItems": 1
+    },
+    "fontes": {
+      "description": "De onde vieram as notas.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/fonte"
+      },
+      "minItems": 1
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "tipo": {
+            "const": "diario"
+          }
+        }
+      },
+      "then": {
+        "$ref": "#/$defs/dados_do_diario"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "tipo": {
+            "const": "turma"
+          }
+        }
+      },
+      "then": {
+        "$ref": "#/$defs/dados_da_turma"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "tipo": {
+            "const": "estudante"
+          }
+        }
+      },
+      "then": {
+        "$ref": "#/$defs/dados_do_estudante"
+      }
+    }
+  ],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "situacao": {
+      "type": "object",
+      "description": "Situação estimada pelas regras do Regimento (nunca é resultado oficial).",
+      "additionalProperties": false,
+      "required": [
+        "codigo",
+        "rotulo",
+        "motivo",
+        "artigos"
+      ],
+      "properties": {
+        "codigo": {
+          "type": "string",
+          "description": "Código estável."
+        },
+        "rotulo": {
+          "type": "string",
+          "description": "Texto mostrado na tela."
+        },
+        "motivo": {
+          "type": "string",
+          "description": "Por que esta situação."
+        },
+        "artigos": {
+          "description": "Artigos do Regimento usados.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "risco": {
+      "type": "object",
+      "description": "Nível de risco estimado.",
+      "additionalProperties": false,
+      "required": [
+        "codigo",
+        "rotulo",
+        "motivos"
+      ],
+      "properties": {
+        "codigo": {
+          "enum": [
+            "ADEQUADO",
+            "ATENCAO",
+            "MODERADO",
+            "ALTO",
+            "CRITICO"
+          ]
+        },
+        "rotulo": {
+          "type": "string",
+          "description": "Texto mostrado na tela."
+        },
+        "motivos": {
+          "description": "Do mais grave ao menos grave.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "frequencia": {
+      "type": "object",
+      "description": "Frequência no diário até o corte.",
+      "additionalProperties": false,
+      "required": [
+        "presenca_percentual",
+        "faltas",
+        "faltas_ate_o_limite",
+        "acima_do_limite"
+      ],
+      "properties": {
+        "presenca_percentual": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Presença até agora, em %.",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "faltas": {
+          "type": "integer",
+          "description": "Faltas registradas.",
+          "minimum": 0
+        },
+        "faltas_ate_o_limite": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Quantas faltas ainda cabem no limite (0 se já passou)."
+        },
+        "acima_do_limite": {
+          "type": "boolean",
+          "description": "Se passou do limite de faltas."
+        }
+      }
+    },
+    "sugestao": {
+      "type": "object",
+      "description": "Sugestão pedagógica do catálogo.",
+      "additionalProperties": false,
+      "required": [
+        "codigo",
+        "titulo",
+        "texto",
+        "fundamento"
+      ],
+      "properties": {
+        "codigo": {
+          "type": "string",
+          "description": "Código estável."
+        },
+        "titulo": {
+          "type": "string",
+          "description": "Título."
+        },
+        "texto": {
+          "type": "string",
+          "description": "O que fazer."
+        },
+        "fundamento": {
+          "type": "string",
+          "description": "Artigo do Regimento ou referência."
+        }
+      }
+    },
+    "faixa": {
+      "enum": [
+        "critica",
+        "mediana",
+        "boa",
+        "excelente",
+        null
+      ],
+      "description": "Faixa de desempenho da média (null = sem média)."
+    },
+    "notas": {
+      "description": "Notas do 1º ao 4º bimestre.",
+      "type": "array",
+      "items": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "description": "Nota (null = ausente, não zero).",
+        "minimum": 0,
+        "maximum": 100
+      },
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "regras": {
+      "type": "object",
+      "description": "Limiares usados num ano letivo.",
+      "additionalProperties": false,
+      "required": [
+        "ano_letivo",
+        "versao_do_calculo",
+        "assinatura",
+        "rendimento_satisfatorio_minimo",
+        "media_minima_avaliacao_final",
+        "frequencia_minima_percentual",
+        "alerta_do_conselho_percentual",
+        "faixas_de_desempenho",
+        "parametros_provisorios"
+      ],
+      "properties": {
+        "ano_letivo": {
+          "type": "integer",
+          "description": "Ano."
+        },
+        "versao_do_calculo": {
+          "type": "string",
+          "description": "Versão do cálculo dos indicadores."
+        },
+        "assinatura": {
+          "type": "string",
+          "description": "Identifica o conjunto de limiares."
+        },
+        "rendimento_satisfatorio_minimo": {
+          "type": "number",
+          "description": "Art. 64.",
+          "minimum": 0
+        },
+        "media_minima_avaliacao_final": {
+          "type": "number",
+          "description": "Art. 89.",
+          "minimum": 0
+        },
+        "frequencia_minima_percentual": {
+          "type": "number",
+          "description": "Art. 88.",
+          "minimum": 0
+        },
+        "alerta_do_conselho_percentual": {
+          "type": "number",
+          "description": "Art. 64.",
+          "minimum": 0
+        },
+        "faixas_de_desempenho": {
+          "description": "Limites entre as faixas.",
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "parametros_provisorios": {
+          "description": "Parâmetros ainda sem confirmação institucional.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "fonte": {
+      "type": "object",
+      "description": "Um boletim (versão confirmada das notas) usado no relatório.",
+      "additionalProperties": false,
+      "required": [
+        "diario",
+        "disciplina",
+        "ano_letivo",
+        "versao",
+        "bimestre_corte",
+        "confirmada_em",
+        "sha256_do_boletim"
+      ],
+      "properties": {
+        "diario": {
+          "type": "string",
+          "description": "Código do diário."
+        },
+        "disciplina": {
+          "type": "string",
+          "description": "Nome."
+        },
+        "ano_letivo": {
+          "type": "integer",
+          "description": "Ano."
+        },
+        "versao": {
+          "type": "integer",
+          "description": "Número da versão.",
+          "minimum": 1
+        },
+        "bimestre_corte": {
+          "type": "integer",
+          "description": "Último bimestre considerado.",
+          "minimum": 1,
+          "maximum": 4
+        },
+        "confirmada_em": {
+          "type": "string",
+          "description": "Data e hora da confirmação.",
+          "format": "date-time"
+        },
+        "sha256_do_boletim": {
+          "type": "string",
+          "description": "SHA-256 do PDF enviado."
+        }
+      }
+    },
+    "estatisticas": {
+      "type": "object",
+      "description": "Indicadores de uma etapa, sem cancelados.",
+      "additionalProperties": false,
+      "required": [
+        "etapa",
+        "n",
+        "ausentes",
+        "media",
+        "mediana",
+        "modas",
+        "desvio_padrao",
+        "minimo",
+        "maximo",
+        "q1",
+        "q3",
+        "coeficiente_de_variacao",
+        "homogeneidade",
+        "percentual_satisfatorio",
+        "percentual_critico",
+        "alerta_do_conselho"
+      ],
+      "properties": {
+        "etapa": {
+          "type": "string",
+          "description": "“1º bim.” a “4º bim.” ou “MD”."
+        },
+        "n": {
+          "type": "integer",
+          "description": "Estudantes com nota.",
+          "minimum": 0
+        },
+        "ausentes": {
+          "type": "integer",
+          "description": "Sem nota.",
+          "minimum": 0
+        },
+        "media": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Média.",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "mediana": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Mediana.",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "modas": {
+          "description": "Todas as modas (vazia se não há).",
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "desvio_padrao": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Desvio-padrão populacional.",
+          "minimum": 0
+        },
+        "minimo": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Menor nota.",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "maximo": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Maior nota.",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "q1": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "1º quartil.",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "q3": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "3º quartil.",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "coeficiente_de_variacao": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Em %.",
+          "minimum": 0
+        },
+        "homogeneidade": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Leitura do coeficiente de variação."
+        },
+        "percentual_satisfatorio": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "% com rendimento satisfatório.",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "percentual_critico": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "% abaixo do mínimo da Avaliação Final.",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "alerta_do_conselho": {
+          "anyOf": [
+            {
+              "type": "object",
+              "description": "Art. 64.",
+              "additionalProperties": false,
+              "required": [
+                "abaixo",
+                "percentual",
+                "dispara"
+              ],
+              "properties": {
+                "abaixo": {
+                  "type": "integer",
+                  "description": "Estudantes abaixo do satisfatório.",
+                  "minimum": 0
+                },
+                "percentual": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "description": "Em % da turma.",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "dispara": {
+                  "type": "boolean",
+                  "description": "Se passou do limite do alerta."
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "estudante_do_diario": {
+      "type": "object",
+      "description": "Um estudante do diário.",
+      "additionalProperties": false,
+      "required": [
+        "ordem",
+        "matricula",
+        "nome",
+        "cancelado",
+        "notas",
+        "media",
+        "faixa",
+        "situacao_estimada",
+        "frequencia",
+        "risco_estimado",
+        "projecao",
+        "posicao",
+        "sugestoes"
+      ],
+      "properties": {
+        "ordem": {
+          "type": "integer",
+          "description": "Ordem no boletim."
+        },
+        "matricula": {
+          "type": "string",
+          "description": "Matrícula."
+        },
+        "nome": {
+          "type": "string",
+          "description": "Nome."
+        },
+        "cancelado": {
+          "type": "boolean",
+          "description": "Matrícula cancelada: fora das estatísticas."
+        },
+        "notas": {
+          "$ref": "#/$defs/notas"
+        },
+        "media": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "MD, ou a média até o corte.",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "faixa": {
+          "$ref": "#/$defs/faixa"
+        },
+        "situacao_estimada": {
+          "$ref": "#/$defs/situacao"
+        },
+        "frequencia": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/frequencia"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "risco_estimado": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/risco"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "projecao": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "O que falta para chegar à média."
+        },
+        "posicao": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Posição na turma, com empates no mesmo lugar.",
+          "minimum": 1
+        },
+        "sugestoes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/sugestao"
+          }
+        }
+      }
+    },
+    "dados_do_diario": {
+      "required": [
+        "diario",
+        "resumo_da_media",
+        "estatisticas",
+        "faixas",
+        "situacoes",
+        "riscos",
+        "recuperacao",
+        "sugestoes_da_turma",
+        "estudantes"
+      ],
+      "properties": {
+        "diario": {
+          "type": "object",
+          "description": "O diário.",
+          "additionalProperties": false,
+          "required": [
+            "codigo",
+            "disciplina",
+            "codigo_da_disciplina",
+            "curso",
+            "turma",
+            "professor",
+            "ano_letivo",
+            "periodo_letivo",
+            "bimestre_corte",
+            "ano_completo",
+            "media_usada",
+            "versao_vigente",
+            "aulas_dadas",
+            "aulas_previstas",
+            "fora_das_comparacoes"
+          ],
+          "properties": {
+            "codigo": {
+              "type": "string",
+              "description": "Código."
+            },
+            "disciplina": {
+              "type": "string",
+              "description": "Nome."
+            },
+            "codigo_da_disciplina": {
+              "type": "string",
+              "description": "Código."
+            },
+            "curso": {
+              "type": "string",
+              "description": "Curso."
+            },
+            "turma": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Turma."
+            },
+            "professor": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Professor."
+            },
+            "ano_letivo": {
+              "type": "integer",
+              "description": "Ano."
+            },
+            "periodo_letivo": {
+              "type": "integer",
+              "description": "Período."
+            },
+            "bimestre_corte": {
+              "type": "integer",
+              "description": "Último bimestre considerado.",
+              "minimum": 1,
+              "maximum": 4
+            },
+            "ano_completo": {
+              "type": "boolean",
+              "description": "Se o corte é o 4º bimestre."
+            },
+            "media_usada": {
+              "type": "string",
+              "description": "De que média os números tratam."
+            },
+            "versao_vigente": {
+              "type": "boolean",
+              "description": "Se é a versão vigente das notas."
+            },
+            "aulas_dadas": {
+              "type": "integer",
+              "description": "Até o corte.",
+              "minimum": 0
+            },
+            "aulas_previstas": {
+              "type": "integer",
+              "description": "No ano.",
+              "minimum": 0
+            },
+            "fora_das_comparacoes": {
+              "type": "integer",
+              "description": "Quantos estudantes ficaram fora das estatísticas e do ranking (Art. 72), sem dizer quem.",
+              "minimum": 0
+            }
+          }
+        },
+        "resumo_da_media": {
+          "type": "object",
+          "description": "Resumo da média usada na análise.",
+          "additionalProperties": false,
+          "required": [
+            "n",
+            "media",
+            "mediana",
+            "percentual_satisfatorio",
+            "percentual_critico"
+          ],
+          "properties": {
+            "n": {
+              "type": "integer",
+              "description": "Estudantes com média.",
+              "minimum": 0
+            },
+            "media": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "description": "Média.",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "mediana": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "description": "Mediana.",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "percentual_satisfatorio": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "description": "Em %.",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "percentual_critico": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "description": "Em %.",
+              "minimum": 0,
+              "maximum": 100
+            }
+          }
+        },
+        "estatisticas": {
+          "description": "Uma por etapa até o corte; no ano completo, também a MD.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/estatisticas"
+          }
+        },
+        "faixas": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "description": "Faixa de desempenho.",
+            "additionalProperties": false,
+            "required": [
+              "rotulo",
+              "inicio",
+              "fim",
+              "quantidade",
+              "percentual"
+            ],
+            "properties": {
+              "rotulo": {
+                "type": "string",
+                "description": "Nome."
+              },
+              "inicio": {
+                "type": "number",
+                "description": "Inclui.",
+                "minimum": 0
+              },
+              "fim": {
+                "type": "number",
+                "description": "Não inclui, exceto na última.",
+                "minimum": 0
+              },
+              "quantidade": {
+                "type": "integer",
+                "description": "Estudantes.",
+                "minimum": 0
+              },
+              "percentual": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Em %.",
+                "minimum": 0,
+                "maximum": 100
+              }
+            }
+          }
+        },
+        "situacoes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "description": "Contagem por situação estimada.",
+            "additionalProperties": false,
+            "required": [
+              "codigo",
+              "rotulo",
+              "quantidade"
+            ],
+            "properties": {
+              "codigo": {
+                "type": "string",
+                "description": "Código."
+              },
+              "rotulo": {
+                "type": "string",
+                "description": "Texto."
+              },
+              "quantidade": {
+                "type": "integer",
+                "description": "Estudantes.",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "riscos": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "description": "Contagem por nível de risco.",
+            "additionalProperties": false,
+            "required": [
+              "codigo",
+              "rotulo",
+              "quantidade"
+            ],
+            "properties": {
+              "codigo": {
+                "type": "string",
+                "description": "Código."
+              },
+              "rotulo": {
+                "type": "string",
+                "description": "Texto."
+              },
+              "quantidade": {
+                "type": "integer",
+                "description": "Estudantes.",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "recuperacao": {
+          "type": "object",
+          "description": "Índices de recuperação.",
+          "additionalProperties": false,
+          "required": [
+            "entre_bimestres",
+            "na_avaliacao_final"
+          ],
+          "properties": {
+            "entre_bimestres": {
+              "type": "object",
+              "description": "De um bimestre abaixo da média para o seguinte.",
+              "additionalProperties": false,
+              "required": [
+                "casos",
+                "recuperados",
+                "percentual",
+                "ganho_medio"
+              ],
+              "properties": {
+                "casos": {
+                  "type": "integer",
+                  "description": "Casos.",
+                  "minimum": 0
+                },
+                "recuperados": {
+                  "type": "integer",
+                  "description": "Que chegaram à meta.",
+                  "minimum": 0
+                },
+                "percentual": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "description": "Em %.",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "ganho_medio": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "description": "Pontos.",
+                  "minimum": -100
+                }
+              }
+            },
+            "na_avaliacao_final": {
+              "type": "object",
+              "description": "Na Avaliação Final.",
+              "additionalProperties": false,
+              "required": [
+                "casos",
+                "recuperados",
+                "percentual",
+                "ganho_medio"
+              ],
+              "properties": {
+                "casos": {
+                  "type": "integer",
+                  "description": "Casos.",
+                  "minimum": 0
+                },
+                "recuperados": {
+                  "type": "integer",
+                  "description": "Que chegaram à meta.",
+                  "minimum": 0
+                },
+                "percentual": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "description": "Em %.",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "ganho_medio": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "description": "Pontos.",
+                  "minimum": -100
+                }
+              }
+            }
+          }
+        },
+        "sugestoes_da_turma": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/sugestao"
+          }
+        },
+        "estudantes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/estudante_do_diario"
+          }
+        }
+      }
+    },
+    "dados_da_turma": {
+      "required": [
+        "turma",
+        "resumo",
+        "disciplinas",
+        "estudantes"
+      ],
+      "properties": {
+        "turma": {
+          "type": "object",
+          "description": "A turma.",
+          "additionalProperties": false,
+          "required": [
+            "identificador",
+            "curso",
+            "serie",
+            "ano_letivo",
+            "visao_parcial"
+          ],
+          "properties": {
+            "identificador": {
+              "type": "string",
+              "description": "Nome da turma."
+            },
+            "curso": {
+              "type": "string",
+              "description": "Curso."
+            },
+            "serie": {
+              "type": "integer",
+              "description": "Série."
+            },
+            "ano_letivo": {
+              "type": "integer",
+              "description": "Ano."
+            },
+            "visao_parcial": {
+              "type": "boolean",
+              "description": "Se só há as disciplinas de quem gerou (professor)."
+            }
+          }
+        },
+        "resumo": {
+          "type": "object",
+          "description": "Contagens do painel da turma.",
+          "additionalProperties": false,
+          "required": [
+            "estudantes",
+            "disciplinas",
+            "disciplinas_com_notas",
+            "disciplinas_com_alerta_do_conselho",
+            "estudantes_com_media_abaixo",
+            "estudantes_em_risco"
+          ],
+          "properties": {
+            "estudantes": {
+              "type": "integer",
+              "description": "Com notas.",
+              "minimum": 0
+            },
+            "disciplinas": {
+              "type": "integer",
+              "description": "Visíveis.",
+              "minimum": 0
+            },
+            "disciplinas_com_notas": {
+              "type": "integer",
+              "description": "Com versão vigente.",
+              "minimum": 0
+            },
+            "disciplinas_com_alerta_do_conselho": {
+              "type": "integer",
+              "description": "Art. 64.",
+              "minimum": 0
+            },
+            "estudantes_com_media_abaixo": {
+              "type": "integer",
+              "description": "Com alguma média abaixo do satisfatório.",
+              "minimum": 0
+            },
+            "estudantes_em_risco": {
+              "type": "integer",
+              "description": "Em risco alto ou crítico em alguma disciplina.",
+              "minimum": 0
+            }
+          }
+        },
+        "disciplinas": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "description": "Uma disciplina da turma.",
+            "additionalProperties": false,
+            "required": [
+              "diario",
+              "disciplina",
+              "professor",
+              "com_notas",
+              "bimestre_corte",
+              "ano_completo",
+              "estudantes_com_media",
+              "media",
+              "percentual_satisfatorio",
+              "alertas_do_conselho",
+              "em_risco"
+            ],
+            "properties": {
+              "diario": {
+                "type": "string",
+                "description": "Código."
+              },
+              "disciplina": {
+                "type": "string",
+                "description": "Nome."
+              },
+              "professor": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Professor."
+              },
+              "com_notas": {
+                "type": "boolean",
+                "description": "Se há versão vigente; sem ela, os números são null."
+              },
+              "bimestre_corte": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "description": "Último bimestre."
+              },
+              "ano_completo": {
+                "type": [
+                  "boolean",
+                  "null"
+                ],
+                "description": "Corte no 4º bimestre."
+              },
+              "estudantes_com_media": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "description": "Contagem."
+              },
+              "media": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Média da turma.",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "percentual_satisfatorio": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Em %.",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "alertas_do_conselho": {
+                "description": "Etapas com alerta (Art. 64).",
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "em_risco": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "description": "Em risco alto ou crítico."
+              }
+            }
+          }
+        },
+        "estudantes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "description": "Um estudante da turma (sem cancelados).",
+            "additionalProperties": false,
+            "required": [
+              "matricula",
+              "nome",
+              "medias_abaixo",
+              "disciplinas_em_risco",
+              "situacao_do_ano_estimada",
+              "disciplinas"
+            ],
+            "properties": {
+              "matricula": {
+                "type": "string",
+                "description": "Matrícula."
+              },
+              "nome": {
+                "type": "string",
+                "description": "Nome."
+              },
+              "medias_abaixo": {
+                "type": "integer",
+                "description": "Disciplinas com média abaixo do satisfatório.",
+                "minimum": 0
+              },
+              "disciplinas_em_risco": {
+                "type": "integer",
+                "description": "Em risco alto ou crítico.",
+                "minimum": 0
+              },
+              "situacao_do_ano_estimada": {
+                "$ref": "#/$defs/situacao"
+              },
+              "disciplinas": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "description": "Média do estudante numa disciplina.",
+                  "additionalProperties": false,
+                  "required": [
+                    "diario",
+                    "disciplina",
+                    "media",
+                    "faixa",
+                    "situacao_estimada",
+                    "risco_estimado"
+                  ],
+                  "properties": {
+                    "diario": {
+                      "type": "string",
+                      "description": "Código."
+                    },
+                    "disciplina": {
+                      "type": "string",
+                      "description": "Nome."
+                    },
+                    "media": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "description": "Média.",
+                      "minimum": 0,
+                      "maximum": 100
+                    },
+                    "faixa": {
+                      "$ref": "#/$defs/faixa"
+                    },
+                    "situacao_estimada": {
+                      "type": "string",
+                      "description": "Texto da situação."
+                    },
+                    "risco_estimado": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "Texto do risco."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "dados_do_estudante": {
+      "required": [
+        "estudante",
+        "anos"
+      ],
+      "properties": {
+        "estudante": {
+          "type": "object",
+          "description": "O estudante.",
+          "additionalProperties": false,
+          "required": [
+            "matricula",
+            "nome",
+            "turmas",
+            "visao_parcial"
+          ],
+          "properties": {
+            "matricula": {
+              "type": "string",
+              "description": "Matrícula."
+            },
+            "nome": {
+              "type": "string",
+              "description": "Nome."
+            },
+            "turmas": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "description": "Turma.",
+                "additionalProperties": false,
+                "required": [
+                  "identificador",
+                  "ano_letivo"
+                ],
+                "properties": {
+                  "identificador": {
+                    "type": "string",
+                    "description": "Nome."
+                  },
+                  "ano_letivo": {
+                    "type": "integer",
+                    "description": "Ano."
+                  }
+                }
+              }
+            },
+            "visao_parcial": {
+              "type": "boolean",
+              "description": "Se faltam disciplinas que quem gerou não pode ver."
+            }
+          }
+        },
+        "anos": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "description": "Um ano letivo.",
+            "additionalProperties": false,
+            "required": [
+              "ano_letivo",
+              "media",
+              "disciplinas_abaixo",
+              "situacao_do_ano_estimada",
+              "disciplinas",
+              "disciplinas_sem_notas",
+              "evolucao",
+              "sugestoes"
+            ],
+            "properties": {
+              "ano_letivo": {
+                "type": "integer",
+                "description": "Ano."
+              },
+              "media": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Média simples das disciplinas (apoio, sem valor normativo).",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "disciplinas_abaixo": {
+                "type": "integer",
+                "description": "Abaixo do satisfatório.",
+                "minimum": 0
+              },
+              "situacao_do_ano_estimada": {
+                "$ref": "#/$defs/situacao"
+              },
+              "disciplinas": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "description": "Uma disciplina.",
+                  "additionalProperties": false,
+                  "required": [
+                    "diario",
+                    "disciplina",
+                    "versao",
+                    "bimestre_corte",
+                    "ano_completo",
+                    "cancelado",
+                    "notas",
+                    "media",
+                    "faixa",
+                    "situacao_estimada",
+                    "frequencia",
+                    "risco_estimado",
+                    "projecao",
+                    "a_frente_de_percentual"
+                  ],
+                  "properties": {
+                    "diario": {
+                      "type": "string",
+                      "description": "Código."
+                    },
+                    "disciplina": {
+                      "type": "string",
+                      "description": "Nome."
+                    },
+                    "versao": {
+                      "type": "integer",
+                      "description": "Versão das notas."
+                    },
+                    "bimestre_corte": {
+                      "type": "integer",
+                      "description": "Último bimestre."
+                    },
+                    "ano_completo": {
+                      "type": "boolean",
+                      "description": "Corte no 4º bimestre."
+                    },
+                    "cancelado": {
+                      "type": "boolean",
+                      "description": "Matrícula cancelada."
+                    },
+                    "notas": {
+                      "$ref": "#/$defs/notas"
+                    },
+                    "media": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "description": "MD, ou a média até o corte.",
+                      "minimum": 0,
+                      "maximum": 100
+                    },
+                    "faixa": {
+                      "$ref": "#/$defs/faixa"
+                    },
+                    "situacao_estimada": {
+                      "$ref": "#/$defs/situacao"
+                    },
+                    "frequencia": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/frequencia"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "risco_estimado": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/risco"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "projecao": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "O que falta para chegar à média."
+                    },
+                    "a_frente_de_percentual": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "description": "% dos colegas com média menor (sem nomes).",
+                      "minimum": 0,
+                      "maximum": 100
+                    }
+                  }
+                }
+              },
+              "disciplinas_sem_notas": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "description": "Sem versão vigente.",
+                  "additionalProperties": false,
+                  "required": [
+                    "diario",
+                    "disciplina"
+                  ],
+                  "properties": {
+                    "diario": {
+                      "type": "string",
+                      "description": "Código."
+                    },
+                    "disciplina": {
+                      "type": "string",
+                      "description": "Nome."
+                    }
+                  }
+                }
+              },
+              "evolucao": {
+                "type": "object",
+                "description": "Média por bimestre.",
+                "additionalProperties": false,
+                "required": [
+                  "estudante",
+                  "turmas"
+                ],
+                "properties": {
+                  "estudante": {
+                    "type": "array",
+                    "items": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "description": "Média.",
+                      "minimum": 0,
+                      "maximum": 100
+                    },
+                    "minItems": 4,
+                    "maxItems": 4
+                  },
+                  "turmas": {
+                    "type": "array",
+                    "items": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "description": "Média.",
+                      "minimum": 0,
+                      "maximum": 100
+                    },
+                    "minItems": 4,
+                    "maxItems": 4
+                  }
+                }
+              },
+              "sugestoes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "description": "Sugestão, com as disciplinas em que se aplica.",
+                  "additionalProperties": false,
+                  "required": [
+                    "titulo",
+                    "texto",
+                    "fundamento",
+                    "disciplinas"
+                  ],
+                  "properties": {
+                    "titulo": {
+                      "type": "string",
+                      "description": "Título."
+                    },
+                    "texto": {
+                      "type": "string",
+                      "description": "O que fazer."
+                    },
+                    "fundamento": {
+                      "type": "string",
+                      "description": "Base."
+                    },
+                    "disciplinas": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

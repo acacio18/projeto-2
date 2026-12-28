@@ -91,6 +91,16 @@ O usuário pediu que estas quatro pendências fossem resolvidas com base nas inf
 - **Posição relativa do estudante:** só "à frente de X% da turma", sem nomes dos colegas e sem o número do ranking denso.
 - **Parâmetros numa consulta só:** `parametros.carregar` passou a buscar todas as chaves de uma vez. Os painéis montam os parâmetros de cada diário, e o banco do servidor de testes (Neon, São Paulo) fica longe do Render (Virgínia).
 
+## Decisões da E7 (28/12/2026)
+
+- **Gráficos do PDF sem matplotlib:** são vetores do ReportLab, com a mesma geometria dos gráficos da tela (`apps/paineis/graficos.py`). O plano previa matplotlib; a troca não muda nenhum requisito e tira 8 pacotes do projeto.
+- **Fila só para PDF grande:** acima de `RELATORIOS_LINHAS_NA_HORA` (400 linhas de notas, estudante × disciplina). O resto sai na hora.
+- **Guarda curta (LGPD):** o arquivo gerado na fila é apagado depois de `RELATORIOS_VALIDADE_HORAS` (24 h). O que sai na hora não fica guardado no servidor.
+- **Quem exporta (DIV-05):** cada pessoa exporta o que já vê nas telas. A coordenação exporta as turmas dos cursos que coordena.
+- **Art. 72:** o arquivo diz quantos estudantes estão fora das comparações, sem identificar quem são, porque ele pode circular fora do sistema.
+- **CSV com `;` e vírgula decimal:** é o que o Excel em português espera. O cabeçalho é fixo.
+- **Versões:** no diário, exporta a versão vigente ou outra já confirmada. Notas ainda não confirmadas não viram relatório.
+
 ## Carômetro e fotos dos estudantes (17/12/2026)
 
 - **Pedido do usuário:** enviar o carômetro da turma (PDF padrão do SUAP) junto com os boletins e mostrar a foto do aluno ao clicar no nome.

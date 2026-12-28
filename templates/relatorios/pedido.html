@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load interface static %}
+{% block titulo %}Relatório em {{ pedido.get_formato_display }}{% endblock %}
+{% block scripts %}{% if pedido.em_andamento %}<script src="{% static 'js/acompanhar.js' %}" defer></script>{% endif %}{% endblock %}
+{% block conteudo %}
+<a class="voltar" href="{{ voltar }}">{% icone "arrow-left" %}{{ titulo }}</a>
+<div class="cabecalho-pagina">
+  <div>
+    <h1>Relatório em {{ pedido.get_formato_display }}</h1>
+    <p>{{ titulo }} · pedido em {{ pedido.pedido_em|date:"d/m/Y H:i" }}</p>
+  </div>
+</div>
+<section class="cartao cartao--estreito" aria-live="polite">
+  {% if pedido.em_andamento %}
+  <div data-acompanhar="{% url 'relatorios:situacao' pedido.pk %}" class="situacao-leitura">
+    <span class="carregando" aria-hidden="true"></span>
+    <div>
+      <p><strong data-situacao="{{ pedido.pk }}">{{ pedido.get_status_display }}</strong></p>
+      <p class="nota">Esta página se atualiza sozinha. Você pode sair e voltar por este endereço.</p>
+    </div>
+  </div>
+  {% elif pronto %}
+  <div class="alerta alerta--sucesso" role="status">{% icone "circle-check" %}<p><strong>O relatório está pronto.</strong> O arquivo fica disponível até {{ pedido.expira_em|date:"d/m/Y \à\s H:i" }} e depois é apagado, porque tem dados de estudantes.</p></div>
+  <div class="acoes"><a class="botao" href="{% url 'relatorios:baixar' pedido.pk %}">{% icone "download" %}<span>Baixar {{ pedido.get_formato_display }}</span></a></div>
+  {% else %}
+  <div class="alerta alerta--erro" role="alert">{% icone "circle-alert" %}<p><strong>Não foi possível gerar o relatório.</strong> Volte e peça de novo. Se continuar, avise a administração do sistema.</p></div>
+  {% endif %}
+</section>
+{% endblock %}

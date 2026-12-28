@@ -64,6 +64,7 @@ def _componente(diario, vigente, dados, aluno, p) -> dict:
         "presenca": None if not aluno["frequencia"] else numero(aluno["frequencia"]["presenca"], "-1"),
         "risco": etiqueta_do_risco(aluno["risco"]),
         "projecao": aluno["projecao"],
+        "percentual_a_frente": a_frente,
         "a_frente_de": None if a_frente is None else numero(a_frente, "0"),
         "fora_das_comparacoes": aluno["fora_das_comparacoes"],
         "recomendacoes": aluno["recomendacoes"],
@@ -116,11 +117,13 @@ def _ano(ano: int, componentes: list[dict], sem_notas: list, p) -> dict:
         referencia=p.rendimento_satisfatorio_minimo,
         titulo="Evolução nas disciplinas do ano",
     )
+    media = _media(c["referencia"] for c in ativos)
     return {
         "ano": ano,
         "componentes": componentes,
         "sem_notas": sem_notas,
-        "media": numero(_media(c["referencia"] for c in ativos)),
+        "media_do_ano": media,
+        "media": numero(media),
         "abaixo": sum(
             1
             for c in ativos

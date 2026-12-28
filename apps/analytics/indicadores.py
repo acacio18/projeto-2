@@ -17,7 +17,9 @@ from dominio.regras import frequencia, medias
 from dominio.regras.parametros import Parametros
 from dominio.regras.situacao import ROTULOS, Codigo, Componente, situacao_do_componente
 
-VERSAO_DO_CALCULO = "4"  # 3: risco, projeção e recomendações (E5); 4: matrícula do aluno (fotos)
+# 3: risco, projeção e recomendações (E5); 4: matrícula do aluno (fotos); 5: média com até 2 casas no
+# motivo do risco (antes, "48,333333...").
+VERSAO_DO_CALCULO = "5"
 ROTULOS_DO_RESUMO = [
     ("n", "Alunos com nota"),
     ("ausentes", "Sem nota"),

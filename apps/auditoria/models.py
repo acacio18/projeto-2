@@ -40,6 +40,9 @@ class TipoEvento(models.TextChoices):
     VERSAO_CONFIRMADA = "VERSAO_CONFIRMADA", "Versão de notas confirmada"
     VERSAO_VIGENTE_ALTERADA = "VERSAO_VIGENTE_ALTERADA", "Versão vigente de um diário trocada"
     VERSAO_DESCARTADA = "VERSAO_DESCARTADA", "Versão de notas descartada antes da confirmação"
+    RELATORIO_GERADO = "RELATORIO_GERADO", "Relatório ou exportação gerada"
+    RELATORIO_BAIXADO = "RELATORIO_BAIXADO", "Relatório da fila baixado"
+    RELATORIO_FALHOU = "RELATORIO_FALHOU", "Geração de relatório falhou"
 
 
 class EventosQuerySet(models.QuerySet):

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load interface %}
+{% block titulo %}Relatório e exportação{% endblock %}
+{% block conteudo %}
+<a class="voltar" href="{{ voltar }}">{% icone "arrow-left" %}{{ titulo }}</a>
+<div class="cabecalho-pagina">
+  <div>
+    <h1>Relatório e exportação</h1>
+    <p>{{ titulo }}{% if alvo.versao %} · versão {{ alvo.versao.numero_versao }} das notas{% if alvo.versao.vigente %} (vigente){% else %} (anterior à vigente){% endif %}, até o {{ alvo.versao.bimestre_corte }}º bimestre{% endif %}</p>
+  </div>
+</div>
+
+{% if com_notas %}
+<div class="alerta alerta--info">{% icone "lock" %}<p>Os arquivos têm nome, matrícula e notas de estudantes. Guarde em lugar seguro e compartilhe só com quem precisa deles. Cada arquivo gerado fica registrado na auditoria.</p></div>
+
+<form method="post">
+  {% csrf_token %}
+  <ul class="formatos">
+    <li class="cartao formato">
+      <h2 class="cartao__titulo" id="formato-pdf">{% icone "file-text" %}PDF</h2>
+      <p id="sobre-pdf">Relatório pronto para imprimir ou levar ao Conselho de Classe, com estatísticas, gráficos e as listas de estudantes.{% if na_fila %} Como este relatório é grande, ele é preparado em segundo plano e a página avisa quando ficar pronto.{% endif %}</p>
+      <button type="submit" name="formato" value="pdf" class="botao" aria-describedby="sobre-pdf">{% icone "download" %}<span>{% if na_fila %}Preparar PDF{% else %}Baixar PDF{% endif %}</span></button>
+    </li>
+    <li class="cartao formato">
+      <h2 class="cartao__titulo" id="formato-xlsx">{% icone "file-spreadsheet" %}Excel</h2>
+      <p id="sobre-xlsx">Planilha com abas de resumo, notas, estatísticas e origem dos dados. Boa para filtrar, somar e fazer outros gráficos.</p>
+      <button type="submit" name="formato" value="xlsx" class="botao botao--secundario" aria-describedby="sobre-xlsx">{% icone "download" %}<span>Baixar Excel</span></button>
+    </li>
+    <li class="cartao formato">
+      <h2 class="cartao__titulo" id="formato-csv">{% icone "table" %}CSV</h2>
+      <p id="sobre-csv">Uma tabela simples, com as mesmas colunas sempre. Serve para levar os dados a outro programa.</p>
+      <button type="submit" name="formato" value="csv" class="botao botao--secundario" aria-describedby="sobre-csv">{% icone "download" %}<span>Baixar CSV</span></button>
+    </li>
+    <li class="cartao formato">
+      <h2 class="cartao__titulo" id="formato-json">{% icone "braces" %}JSON</h2>
+      <p id="sobre-json">Todos os dados do relatório em formato para programas, com esquema documentado.</p>
+      <button type="submit" name="formato" value="json" class="botao botao--secundario" aria-describedby="sobre-json">{% icone "download" %}<span>Baixar JSON</span></button>
+    </li>
+  </ul>
+</form>
+<p class="nota">Os números são os mesmos da tela. Situação, risco, posição e sugestões são estimativas de apoio: não substituem as notas oficiais do SUAP nem as decisões do Conselho de Classe.</p>
+{% else %}
+<div class="alerta alerta--info" role="status">{% icone "info" %}<p>Ainda não há notas confirmadas para exportar. Elas chegam quando um boletim do SUAP é enviado e confirmado.</p></div>
+{% endif %}
+{% endblock %}

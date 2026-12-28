@@ -16,6 +16,7 @@ from apps.analytics.servicos import indicadores_da_versao
 from apps.importacao import servicos as versoes
 from apps.importacao.models import StatusImportacao
 from tests.apoio import boletins_simulados as simulados
+from tests.apoio.cenario import banco_do_arquivo
 from tests.apoio.fabricas import AdminFactory, CoordenadorFactory, ProfessorFactory, TurmaFactory
 
 pytestmark = pytest.mark.django_db
@@ -28,8 +29,7 @@ def _versao(por, dados, corte, sha, confirmar=True):
     return importacao
 
 
-@pytest.fixture
-def escola():
+def _montar_escola() -> dict:
     """Uma turma com as 4 disciplinas simuladas: 3 do professor e Matemática III de outro professor."""
     professor, colega = ProfessorFactory(), ProfessorFactory()
     vigentes = [
@@ -54,6 +54,17 @@ def escola():
         "diarios": diarios,
         "matricula": vigentes[0].resultados.order_by("ordem").first().matricula.estudante.matricula,
     }
+
+
+@pytest.fixture(scope="module")
+def _escola_pronta(django_db_setup, django_db_blocker):
+    with banco_do_arquivo(django_db_blocker):
+        yield _montar_escola()
+
+
+@pytest.fixture
+def escola(_escola_pronta, db):
+    return copy.deepcopy(_escola_pronta)
 
 
 def _de_outro_curso():
@@ -369,6 +380,13 @@ def test_historico_mostra_quem_entrou_e_quem_saiu(client, escola):
         "comparacao"
     ]["diferencas"]
     assert (entrou["tipo"], entrou["nome"]) == ("entrou", ultimo["nome"])
+
+
+def test_mapa_da_turma_ordena_nomes_com_acento(client, escola):
+    turma = _html(client, escola["coordenador"], reverse("paineis:turma", args=[escola["turma"].pk]))
+    nomes = [x["nome"] for x in turma.context["linhas"] if not x["abaixo"] and not x["em_risco"]]
+    assert nomes.index("Camila Rocha Ferreira") < nomes.index("Érica Machado de Assis")
+    assert nomes.index("Érica Machado de Assis") < nomes.index("Felipe Duarte Barbosa")
 
 
 def test_etiquetas_sem_valor():

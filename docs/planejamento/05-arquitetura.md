@@ -36,7 +36,7 @@ Em desenvolvimento: `runserver` + `manage.py qcluster` em dois terminais. Em pro
 | pytesseract + Tesseract (idioma `por`) | OCR livre e maduro (5), instalável nativamente |
 | Python `decimal` + numpy | Precisão nas regras (Decimal) e desempenho nas estatísticas |
 | HTMX + Chart.js (arquivos estáticos locais) | Interatividade sem Node nem build de JavaScript; painéis atualizados por polling ao concluir importações (10) |
-| ReportLab + matplotlib | Relatórios PDF sem dependências nativas no Windows (11) |
+| ReportLab | Relatórios PDF sem dependências nativas no Windows (11); gráficos em vetor (o matplotlib do plano saiu na E7) |
 | openpyxl | Exportação para Excel (30) |
 | argon2 + django-axes | Hash de senha forte e bloqueio por força bruta (1) |
 | Waitress + serviços do Windows | Execução nativa decidida pelo usuário; o código permanece portável para Linux |
