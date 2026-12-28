@@ -68,8 +68,8 @@ Imagens em `docs/evidencias/E7-telas/` (telas e primeiras páginas dos PDFs). Fo
 | pip-audit | Nenhuma vulnerabilidade nova (1 exceção antiga e justificada, do Pillow) |
 | `makemigrations --check` | Nenhuma mudança pendente |
 | `check --deploy` | Só o aviso do HSTS, previsto para a E9 e a E10 |
-| CI | (preenchido depois do push) |
-| Servidor de testes (Render) | (preenchido depois do deploy) |
+| CI | Commit `7723f6b`, [run 52364959468](https://github.com/acacio18/projeto-2/actions/runs/52364959468): success, 808 testes, cobertura 100% numa execução só |
+| Servidor de testes (Render) | Deploy do mesmo commit no ar; `/healthz` 200, e as páginas de exportação pedem login (302). A geração de arquivos com dados não foi conferida lá |
 
 A cobertura de 100% junta a bateria completa (807 testes, com 2 desvios sem cobrir nos relatórios) e a repetição dos testes de relatórios depois do ajuste desses 2 desvios.
 
