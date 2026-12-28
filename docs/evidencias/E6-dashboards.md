@@ -118,7 +118,8 @@ Capturas em `docs/evidencias/E6-telas/`: painel do professor, da coordenação e
 |---|---|
 | `test.ps1` (ruff, formatação, bandit, pytest com cobertura, pip-audit) | 5 etapas OK; **732 passed, 2 skipped** (as rotinas de capturas); cobertura **100%** (4202 linhas, 948 desvios) |
 | `makemigrations --check` | Nenhuma mudança pendente (a E6 não tem migração) |
-| CI | Registrado depois do envio |
+| CI (commit `0a4ca1f`) | [run 52331209242](https://github.com/acacio18/projeto-2/actions/runs/52331209242): success, 732 testes, cobertura 100% |
+| Servidor de testes (Render) | Deploy do mesmo commit no ar; `/healthz` 200 e `/painel/` pede login (302). As telas com dados não foram conferidas lá |
 | pip-audit | Nenhuma vulnerabilidade nova; `axe-playwright-python` 0.1.10 entrou só nas dependências de desenvolvimento |
 
 ## Pendências
