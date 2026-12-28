@@ -17,6 +17,7 @@ pytest-cov
 factory-boy
 hypothesis
 pytest-playwright
+axe-playwright-python  # verificação de acessibilidade (axe-core) nos testes de navegador
 
 # Segurança
 bandit

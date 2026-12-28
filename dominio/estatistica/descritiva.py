@@ -152,3 +152,20 @@ def posicoes(valores: dict[object, Numero | None]) -> dict[object, int]:
     distintos = sorted({Decimal(v) for v in valores.values() if v is not None}, reverse=True)
     lugar = {valor: indice for indice, valor in enumerate(distintos, start=1)}
     return {chave: lugar[Decimal(v)] for chave, v in valores.items() if v is not None}
+
+
+def a_frente_de(valor: Numero | None, da_turma: Iterable[Numero | None]) -> Decimal | None:
+    """Posição relativa sem nomes (ID 20): % dos colegas com nota menor que ``valor``.
+
+    ``da_turma`` inclui o próprio estudante, que é tirado uma vez da conta; empates não contam como
+    "à frente". Sem nota ou sem colegas com nota, não há posição (``None``).
+    """
+    if valor is None:
+        return None
+    valor = Decimal(valor)
+    presentes, _ = _decimais(da_turma)
+    if valor in presentes:
+        presentes.remove(valor)
+    if not presentes:
+        return None
+    return Decimal(sum(v < valor for v in presentes)) * 100 / len(presentes)

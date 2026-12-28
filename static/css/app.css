@@ -53,6 +53,19 @@
   --cor-info: #1d4ed8;
   --cor-info-fundo: #eff6ff;
   --cor-neutro-fundo: #f1f5f9;
+  /* Gráficos (E6), conferidos por tests/paineis/test_paleta_graficos.py: séries em ordem fixa e faixas
+     de desempenho divergentes em torno de 70, alternando claro e escuro para quem tem daltonismo. */
+  --cor-serie-1: var(--verde-600);
+  --cor-serie-2: #1d4ed8;
+  --cor-faixa-1: #aa000f;
+  --cor-faixa-2: #f19a92;
+  --cor-faixa-3: #2f9e41;
+  --cor-faixa-4: #046d20;
+  /* Células do mapa estudante × disciplina (texto comum por cima: contraste conferido no teste) */
+  --cor-celula-critica: #f8c9c5;
+  --cor-celula-mediana: #fde7b0;
+  --cor-celula-boa: #d4f1d8;
+  --cor-celula-excelente: #a8e2b0;
   --sombra: 0 1px 2px rgb(15 23 42 / 0.06), 0 1px 3px rgb(15 23 42 / 0.1);
 
   --fonte: "Open Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -104,6 +117,16 @@
     --cor-info: #93c5fd;
     --cor-info-fundo: #0c1d3d;
     --cor-neutro-fundo: #1e293b;
+    --cor-serie-1: #2f9e41;
+    --cor-serie-2: #3b82f6;
+    --cor-faixa-1: #f05252;
+    --cor-faixa-2: #fbc4be;
+    --cor-faixa-3: #2f9e41;
+    --cor-faixa-4: #9be3a5;
+    --cor-celula-critica: #5c1a17;
+    --cor-celula-mediana: #4a3a0e;
+    --cor-celula-boa: #173d20;
+    --cor-celula-excelente: #1f5a2c;
     --sombra: 0 1px 2px rgb(0 0 0 / 0.4);
   }
 }
@@ -127,6 +150,16 @@
   --cor-info: #93c5fd;
   --cor-info-fundo: #0c1d3d;
   --cor-neutro-fundo: #1e293b;
+  --cor-serie-1: #2f9e41;
+  --cor-serie-2: #3b82f6;
+  --cor-faixa-1: #f05252;
+  --cor-faixa-2: #fbc4be;
+  --cor-faixa-3: #2f9e41;
+  --cor-faixa-4: #9be3a5;
+  --cor-celula-critica: #5c1a17;
+  --cor-celula-mediana: #4a3a0e;
+  --cor-celula-boa: #173d20;
+  --cor-celula-excelente: #1f5a2c;
   --sombra: 0 1px 2px rgb(0 0 0 / 0.4);
 }
 
@@ -411,6 +444,9 @@ table {
 }
 .bloco {
   margin-bottom: var(--espaco-6);
+}
+.bloco > h2:first-child {
+  margin-top: var(--espaco-5);
 }
 .cartao__titulo {
   display: flex;
@@ -866,6 +902,22 @@ table {
   .tabela--cartoes td.tabela__vazia {
     justify-content: center;
   }
+  /* Painel do estudante: células com etiqueta e explicação. A tabela deixa de crescer com o conteúdo e
+     a explicação desce para a linha de baixo. */
+  .tabela--estudante {
+    display: block;
+  }
+  .tabela--estudante td {
+    flex-wrap: wrap;
+  }
+  .tabela--estudante td > .motivo {
+    flex-basis: 100%;
+    max-width: none;
+    text-align: left;
+  }
+  .tabela--estudante td[class*="celula--"] {
+    padding-inline: var(--espaco-2);
+  }
 }
 
 /* ---------- Movimento reduzido ---------- */
@@ -954,6 +1006,11 @@ table {
 }
 .lista-versoes__item a {
   font-weight: 700;
+}
+/* O verde dos links fica abaixo de 4,5:1 sobre o fundo alternativo (achado do axe na E6): a versão
+   aberta usa a cor do texto; a borda verde continua marcando qual é. */
+.lista-versoes__item--atual a {
+  color: var(--cor-texto);
 }
 .nota-matricula {
   display: block;
@@ -1313,6 +1370,467 @@ ul.lista-sugestoes.cartao {
 .lista-simples--colunas li {
   break-inside: avoid;
   justify-content: flex-start;
+}
+
+/* ---------- Gráficos dos painéis (E6): marcas em SVG, textos em HTML ---------- */
+.grafico {
+  margin: 0;
+  min-width: 0;
+}
+.grafico__titulo {
+  font-weight: 600;
+  margin-bottom: var(--espaco-3);
+}
+.grafico__corpo {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: 10rem auto;
+  column-gap: var(--espaco-2);
+}
+.grafico__eixo-y {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-end;
+  color: var(--cor-texto-secundario);
+  font-size: var(--texto-12);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  min-width: 1.5rem;
+  margin-block: -0.5em; /* cada rótulo fica centrado na sua linha de grade */
+}
+.grafico__area {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.grafico__eixo-x {
+  grid-column: 2;
+  display: flex;
+  color: var(--cor-texto-secundario);
+  font-size: var(--texto-12);
+  font-variant-numeric: tabular-nums;
+  padding-top: var(--espaco-1);
+}
+.grafico__eixo-x--escala {
+  justify-content: space-between;
+}
+.grafico__eixo-x--escala > span {
+  display: flex;
+  justify-content: center;
+  width: 0; /* sem largura, cada número fica centrado no seu valor (senão "80" cairia em 77%) */
+}
+.grafico__eixo-x--categorias > span {
+  flex: 1 1 0;
+  text-align: center;
+}
+.grafico__grade,
+.grafico__base,
+.grafico__referencia,
+.grafico__linha,
+.grafico__ponto {
+  vector-effect: non-scaling-stroke;
+  fill: none;
+}
+.grafico__grade {
+  stroke: var(--cor-borda);
+  stroke-width: 1;
+}
+.grafico__base {
+  stroke: var(--cor-borda-campo);
+  stroke-width: 1;
+}
+.grafico__referencia {
+  stroke: var(--cor-texto-secundario);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+.grafico__marca {
+  fill: var(--cor-serie-1);
+}
+.grafico__linha {
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.grafico__ponto {
+  stroke-width: 9;
+  stroke-linecap: round;
+}
+.grafico__serie--1 {
+  stroke: var(--cor-serie-1);
+  background: var(--cor-serie-1);
+}
+.grafico__serie--2 {
+  stroke: var(--cor-serie-2);
+  background: var(--cor-serie-2);
+}
+.grafico__nota {
+  color: var(--cor-texto-secundario);
+  font-size: var(--texto-14);
+  margin-top: var(--espaco-2);
+}
+.grafico__dados {
+  margin-top: var(--espaco-2);
+  font-size: var(--texto-14);
+}
+.grafico__dados > summary {
+  cursor: pointer;
+  color: var(--cor-link);
+  min-height: var(--altura-toque);
+  display: flex;
+  align-items: center;
+}
+.grafico-legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2) var(--espaco-4);
+  list-style: none;
+  margin: var(--espaco-2) 0;
+  padding: 0;
+  font-size: var(--texto-14);
+}
+.grafico-legenda > li {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+}
+/* Legenda em colunas (amostra, nome, quantidade, %), alinhadas de uma linha para a outra. */
+.grafico-legenda--tabela {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  gap: var(--espaco-2) var(--espaco-3);
+}
+.grafico-legenda--tabela > li {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+}
+.grafico-legenda--tabela .grafico-legenda__amostra {
+  align-self: center;
+}
+.grafico__detalhe {
+  color: var(--cor-texto-secundario);
+  font-size: var(--texto-12);
+}
+.grafico-legenda__amostra {
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 0.2rem;
+  flex: none;
+}
+.grafico-legenda__linha {
+  width: 1.25rem;
+  height: 0.1875rem;
+  border-radius: 1rem;
+  flex: none;
+}
+.grafico-barras {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--espaco-1);
+}
+.grafico-barras__linha {
+  display: grid;
+  grid-template-columns: minmax(8rem, 16rem) minmax(4rem, 1fr) 3rem;
+  align-items: center;
+  gap: var(--espaco-2);
+  font-size: var(--texto-14);
+}
+.grafico-barras__linha:has(.grafico-barras__posicao) {
+  grid-template-columns: 2.25rem minmax(8rem, 16rem) minmax(4rem, 1fr) 3rem;
+}
+.grafico-barras__rotulo {
+  overflow-wrap: anywhere;
+}
+.grafico-barras__trilha {
+  display: block;
+  width: 100%;
+  height: 1rem;
+  overflow: visible;
+}
+.grafico-barras__valor {
+  text-align: right;
+  font-weight: 600;
+}
+.grafico-segmentos {
+  display: block;
+  width: 100%;
+  height: 1.75rem;
+}
+.grafico-segmentos__parte--faixa-1 {
+  fill: var(--cor-faixa-1);
+  background: var(--cor-faixa-1);
+}
+.grafico-segmentos__parte--faixa-2 {
+  fill: var(--cor-faixa-2);
+  background: var(--cor-faixa-2);
+}
+.grafico-segmentos__parte--faixa-3 {
+  fill: var(--cor-faixa-3);
+  background: var(--cor-faixa-3);
+}
+.grafico-segmentos__parte--faixa-4 {
+  fill: var(--cor-faixa-4);
+  background: var(--cor-faixa-4);
+}
+.grafico-caixas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--espaco-2);
+}
+.grafico-caixas__linha {
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr);
+  align-items: center;
+  gap: var(--espaco-2);
+  font-size: var(--texto-14);
+}
+.boxplot.boxplot--largo {
+  width: 100%; /* a mesma largura do eixo: a escala de 0 a 100 é a do desenho */
+  overflow: visible;
+}
+.boxplot--largo .boxplot__referencia {
+  stroke: var(--cor-texto-secundario);
+}
+.grade-graficos {
+  display: grid;
+  gap: var(--espaco-4);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  align-items: start;
+  margin-bottom: var(--espaco-5);
+}
+.grade-graficos > .cartao + .cartao {
+  margin-top: 0;
+}
+@media (max-width: 479px) {
+  .grafico-barras__linha,
+  .grafico-barras__linha:has(.grafico-barras__posicao) {
+    grid-template-columns: minmax(0, 1fr) 3rem;
+  }
+  .grafico-barras__posicao {
+    display: none;
+  }
+  .grafico-barras__trilha {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+@media (forced-colors: active) {
+  .grafico__marca,
+  .grafico-segmentos rect {
+    fill: CanvasText;
+  }
+  .grafico__linha,
+  .grafico__ponto {
+    stroke: CanvasText;
+  }
+}
+
+/* ---------- Painéis (E6) ---------- */
+.etiqueta--info {
+  background: var(--cor-info-fundo);
+  color: var(--cor-info);
+}
+.carimbo {
+  color: var(--cor-texto-secundario);
+  font-size: var(--texto-14);
+}
+.filtros--compactos {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 14rem));
+}
+.lista-atencao {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--espaco-2);
+}
+.lista-atencao__item {
+  display: grid;
+  grid-template-columns: 9.5rem minmax(0, 1fr) auto;
+  gap: var(--espaco-3);
+  align-items: center;
+  padding: var(--espaco-3) var(--espaco-4);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-grande);
+  background: var(--cor-superficie);
+}
+.lista-atencao__item > .etiqueta {
+  justify-self: start;
+}
+.lista-atencao__item > a {
+  min-height: var(--altura-toque);
+  display: inline-flex;
+  align-items: center;
+}
+.cartao-diario {
+  list-style: none;
+}
+.cartao-diario__titulo {
+  font-size: var(--texto-16);
+  margin: 0;
+}
+.cartao-diario__titulo a {
+  display: inline-block;
+  min-height: var(--altura-toque);
+  padding-block: var(--espaco-2);
+}
+.cartao-diario__numeros {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--espaco-3);
+  margin: var(--espaco-3) 0;
+}
+.cartao-diario__numeros > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between; /* rótulo de 2 linhas ao lado de um de 1: os números ficam alinhados */
+}
+.cartao-diario__numeros dt {
+  color: var(--cor-texto-secundario);
+  font-size: var(--texto-12);
+}
+.cartao-diario__numeros dd {
+  margin: 0;
+  font-size: var(--texto-24);
+  font-weight: 700;
+}
+ul.grade-cartoes {
+  padding: 0;
+  margin-top: 0;
+}
+.indicador--largo {
+  grid-column: span 2;
+}
+.indicador .motivo,
+.tabela--mapa .motivo,
+.tabela--estudante .motivo {
+  display: block;
+  color: var(--cor-texto-secundario);
+  font-size: var(--texto-12);
+  margin-top: var(--espaco-1);
+  max-width: 28rem;
+  white-space: normal;
+}
+.tabela--estudante .tabela__principal .nota {
+  margin: 0;
+}
+.celula--critica {
+  background: var(--cor-celula-critica);
+}
+.celula--mediana {
+  background: var(--cor-celula-mediana);
+}
+.celula--boa {
+  background: var(--cor-celula-boa);
+}
+.celula--excelente {
+  background: var(--cor-celula-excelente);
+}
+.tabela--mapa th[scope="row"] {
+  white-space: nowrap;
+}
+.tabela--mapa td.numero {
+  min-width: 3.5rem;
+}
+.cartao > .detalhes + .acoes,
+.cartao > .detalhes + p {
+  margin-top: var(--espaco-4);
+}
+.cabecalho-estudante {
+  justify-content: flex-start;
+  align-items: center;
+  gap: var(--espaco-4);
+}
+.cabecalho-estudante__foto {
+  width: 4.5rem;
+  height: 6rem;
+  object-fit: cover;
+  border-radius: var(--raio);
+  background: var(--cor-superficie-alternativa);
+  flex: none;
+}
+.linha-do-tempo {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 var(--espaco-4);
+  border-left: 2px solid var(--cor-borda);
+}
+.linha-do-tempo__item {
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr);
+  gap: var(--espaco-3);
+  padding: var(--espaco-3) 0;
+}
+.linha-do-tempo__item p {
+  margin: 0 0 var(--espaco-1);
+}
+.linha-do-tempo__quando {
+  color: var(--cor-texto-secundario);
+  font-size: var(--texto-14);
+  font-variant-numeric: tabular-nums;
+}
+.cartao-aluno__acoes {
+  display: grid;
+  gap: var(--espaco-2);
+}
+.cartao-aluno__acoes .botao {
+  justify-content: center;
+}
+.filtro-nivel {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--altura-toque);
+  border-radius: var(--raio);
+  text-decoration: none;
+}
+.filtro-nivel[aria-current] .etiqueta {
+  outline: 2px solid var(--cor-texto);
+  outline-offset: 2px;
+}
+.botao--pequeno {
+  min-height: 2.25rem;
+  padding: var(--espaco-1) var(--espaco-3);
+  font-size: var(--texto-14);
+  vertical-align: middle;
+  margin-left: var(--espaco-2);
+}
+@media (max-width: 767px) {
+  /* Mapa da turma: o nome fica parado enquanto as disciplinas rolam para o lado. */
+  .tabela--mapa th[scope="row"] {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    min-width: 8rem;
+    max-width: 9rem;
+    white-space: normal;
+    background: var(--cor-superficie);
+  }
+  .tabela--mudancas td[data-rotulo] {
+    display: block;
+    text-align: left;
+  }
+  .tabela--cartoes .tabela__principal .nota {
+    margin: 0;
+  }
+  .lista-atencao__item {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--espaco-1);
+  }
+  .indicador--largo {
+    grid-column: 1 / -1;
+  }
+  .linha-do-tempo__item {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
 }
 
 /* ---------- Comparação de diários (E5) ---------- */

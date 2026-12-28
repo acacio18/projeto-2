@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% load interface %}
+{% block titulo %}{{ estudante.nome }}{% endblock %}
+{% block conteudo %}
+<a class="voltar" href="{% if turmas %}{% url 'paineis:turma' turmas.0.pk %}{% else %}{% url 'painel' %}{% endif %}">{% icone "arrow-left" %}{% if turmas %}Turma {{ turmas.0.identificador }}{% else %}Painel{% endif %}</a>
+<div class="cabecalho-pagina cabecalho-estudante">
+  {% if foto %}<img class="cabecalho-estudante__foto" src="{% url 'foto_do_estudante' estudante.matricula %}" alt="Foto de {{ estudante.nome }}" width="96" height="128" decoding="async">{% endif %}
+  <div>
+    <h1>{{ estudante.nome }}</h1>
+    <p>Matrícula {{ estudante.matricula }}{% for t in turmas %} · turma {{ t.identificador }} ({{ t.ano_letivo }}){% endfor %}.{% if atualizado_em %} <span class="carimbo">Notas confirmadas até {{ atualizado_em|date:"d/m/Y \à\s H:i" }}.</span>{% endif %}</p>
+  </div>
+</div>
+
+<p class="nota">Painel de acompanhamento para professores e coordenação, com as notas do SUAP, que são as oficiais. Situação, risco e posição são estimativas de apoio: o resultado é do Conselho de Classe.{% if so_os_seus %} Aqui estão só as disciplinas que você pode ver.{% endif %}</p>
+
+{% if anos_a_anos %}
+<section class="cartao bloco">{% include "parciais/graficos/linhas.html" with g=anos_a_anos %}</section>
+{% endif %}
+
+{% for a in anos %}
+<section class="bloco" aria-labelledby="titulo-ano-{{ a.ano }}">
+  <h2 id="titulo-ano-{{ a.ano }}">{{ a.ano }}</h2>
+  <div class="grade-cartoes grade-cartoes--indicadores">
+    <div class="cartao indicador"><span class="indicador__valor numero">{{ a.media }}</span><span class="indicador__rotulo">média das disciplinas</span></div>
+    <div class="cartao indicador"><span class="indicador__valor numero">{{ a.abaixo }}</span><span class="indicador__rotulo">disciplina{{ a.abaixo|pluralize }} abaixo de {{ a.evolucao.referencia }}</span></div>
+    <div class="cartao indicador indicador--largo"><span class="indicador__rotulo">Situação do ano (estimativa)</span><span><span class="etiqueta etiqueta--{{ a.situacao_do_ano.estilo }}">{% icone a.situacao_do_ano.icone %}{{ a.situacao_do_ano.rotulo }}</span></span><span class="motivo">{{ a.situacao_do_ano.motivo }}{% if a.situacao_do_ano.artigos %} ({{ a.situacao_do_ano.artigos|join:", " }}){% endif %}</span></div>
+  </div>
+
+  {% if a.componentes %}
+  <div class="tabela-rolavel">
+    <table class="tabela tabela--cartoes tabela--estudante">
+      <caption class="so-leitor">Notas por bimestre, média, situação, frequência, risco e posição em cada disciplina de {{ a.ano }}</caption>
+      <thead><tr><th scope="col">Disciplina</th>{% for b in "1234" %}<th scope="col" class="numero">{{ b }}º bim.</th>{% endfor %}<th scope="col" class="numero">Média</th><th scope="col">Situação projetada</th><th scope="col">Frequência</th><th scope="col">Risco</th><th scope="col">Posição na turma</th></tr></thead>
+      <tbody>
+        {% for c in a.componentes %}
+        <tr{% if c.cancelado %} class="linha-inativa"{% endif %}>
+          <td class="tabela__principal"><a href="{{ c.href }}">{{ c.diario.disciplina.nome }}</a> <span class="nota">{% if c.completo %}ano completo{% else %}até o {{ c.corte }}º bim.{% endif %}</span></td>
+          {% for n in c.notas %}<td class="numero{% if n.classe %} celula--{{ n.classe }}{% endif %}" data-rotulo="{{ forloop.counter }}º bim.">{% if n.depois_do_corte %}<span class="so-leitor">ainda não lançada</span>{% endif %}{{ n.valor }}</td>{% endfor %}
+          <td class="numero forte{% if c.classe %} celula--{{ c.classe }}{% endif %}" data-rotulo="Média">{{ c.referencia_formatada }}</td>
+          <td data-rotulo="Situação projetada"><span class="etiqueta etiqueta--{{ c.situacao.estilo }}">{% icone c.situacao.icone %}{{ c.situacao.rotulo }}</span><span class="motivo">{{ c.situacao.motivo }}{% if c.situacao.artigos %} ({{ c.situacao.artigos|join:", " }}){% endif %}</span></td>
+          <td data-rotulo="Frequência">{% if c.frequencia %}{% with f=c.frequencia %}{{ c.presenca }}% de presença{% if f.abaixo_do_minimo %} <span class="etiqueta etiqueta--erro">{% icone "circle-alert" %}acima do limite de faltas</span>{% elif f.em_alerta %} <span class="etiqueta etiqueta--aviso">{% icone "triangle-alert" %}{{ f.faltas_restantes }} falta{{ f.faltas_restantes|pluralize }} até o limite</span>{% endif %}{% endwith %}{% else %}–{% endif %}</td>
+          <td data-rotulo="Risco">{% if c.risco %}<span class="etiqueta etiqueta--{{ c.risco.estilo }}">{% icone c.risco.icone %}{{ c.risco.rotulo }}</span>{% if c.projecao %}<span class="motivo">{{ c.projecao.texto }}</span>{% endif %}{% else %}–{% endif %}</td>
+          <td data-rotulo="Posição na turma">{% if c.fora_das_comparacoes %}<span class="nota">fora de rankings (Art. 72)</span>{% elif c.a_frente_de is not None %}à frente de {{ c.a_frente_de }}% da turma{% else %}–{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="nota">“À frente de X% da turma” é a parte dos colegas com média menor (sem nomes). A cor das notas repete a faixa de desempenho.</p>
+  {% include "parciais/legenda_faixas.html" with legenda=legenda %}
+
+  <div class="grade-graficos">
+    <section class="cartao">{% include "parciais/graficos/linhas.html" with g=a.evolucao %}</section>
+    <section class="cartao">{% include "parciais/graficos/barras.html" with g=a.por_disciplina %}</section>
+  </div>
+
+  {% if a.recomendacoes %}
+  <h3 class="subtitulo">Sugestões de acompanhamento</h3>
+  <ul class="lista-sugestoes cartao">
+    {% for s in a.recomendacoes %}
+    <li><strong>{{ s.titulo }}.</strong> {{ s.texto }} <span class="nota">Em: {{ s.disciplinas|join:", " }}.</span> <span class="fundamento">{{ s.fundamento }}</span></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% endif %}
+
+  {% if a.sem_notas %}
+  <p class="nota">Sem notas confirmadas ainda: {% for d in a.sem_notas %}{{ d.disciplina.nome }} ({{ d.codigo }}){% if not forloop.last %}, {% endif %}{% endfor %}.</p>
+  {% endif %}
+</section>
+{% endfor %}
+{% endblock %}

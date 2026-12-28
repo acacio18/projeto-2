@@ -1,0 +1,33 @@
+{% comment %}Boxplots, um por linha (apps/paineis/graficos.caixas). Variável: g.{% endcomment %}
+<figure class="grafico">
+  <figcaption class="grafico__titulo">{{ g.titulo }}</figcaption>
+  <ul class="grafico-caixas" role="list">
+    {% for l in g.linhas %}
+    <li class="grafico-caixas__linha">
+      <span class="grafico-caixas__rotulo">{{ l.rotulo }}</span>
+      {% if l.caixa %}{% with c=l.caixa %}
+      <svg class="boxplot boxplot--largo" viewBox="0 0 100 14" preserveAspectRatio="none" role="img" aria-label="{{ l.rotulo }}: {{ c.descricao }}">
+        <title>{{ c.descricao }}</title>
+        <line class="boxplot__referencia" x1="{{ g.referencia }}" x2="{{ g.referencia }}" y1="0" y2="14"/>
+        <line class="boxplot__bigode" x1="{{ c.minimo }}" x2="{{ c.maximo }}" y1="7" y2="7"/>
+        <line class="boxplot__bigode" x1="{{ c.minimo }}" x2="{{ c.minimo }}" y1="4" y2="10"/>
+        <line class="boxplot__bigode" x1="{{ c.maximo }}" x2="{{ c.maximo }}" y1="4" y2="10"/>
+        <rect class="boxplot__caixa" x="{{ c.q1 }}" y="2" width="{{ c.largura }}" height="10"/>
+        <line class="boxplot__mediana" x1="{{ c.mediana }}" x2="{{ c.mediana }}" y1="2" y2="12"/>
+      </svg>{% endwith %}{% else %}<span class="grafico__detalhe">sem notas</span>{% endif %}
+    </li>
+    {% endfor %}
+    <li class="grafico-caixas__linha grafico-caixas__linha--eixo" aria-hidden="true"><span></span><span class="grafico__eixo-x grafico__eixo-x--escala"><span>0</span><span>20</span><span>40</span><span>60</span><span>80</span><span>100</span></span></li>
+  </ul>
+  <p class="grafico__nota">A caixa vai do 1º ao 3º quartil, o traço dentro dela é a mediana, as pontas são a menor e a maior nota e a linha tracejada marca {{ g.referencia }}.</p>
+  <details class="grafico__dados">
+    <summary>Ver os números do gráfico</summary>
+    <div class="tabela-rolavel">
+      <table class="tabela tabela--compacta">
+        <caption class="so-leitor">{{ g.titulo }}</caption>
+        <thead><tr><th scope="col">Etapa</th><th scope="col" class="numero">Mínima</th><th scope="col" class="numero">1º quartil</th><th scope="col" class="numero">Mediana</th><th scope="col" class="numero">3º quartil</th><th scope="col" class="numero">Máxima</th></tr></thead>
+        <tbody>{% for l in g.linhas %}<tr><th scope="row">{{ l.rotulo }}</th>{% if l.caixa %}<td class="numero">{{ l.caixa.formatados.minimo }}</td><td class="numero">{{ l.caixa.formatados.q1 }}</td><td class="numero">{{ l.caixa.formatados.mediana }}</td><td class="numero">{{ l.caixa.formatados.q3 }}</td><td class="numero">{{ l.caixa.formatados.maximo }}</td>{% else %}<td colspan="5">sem notas</td>{% endif %}</tr>{% endfor %}</tbody>
+      </table>
+    </div>
+  </details>
+</figure>

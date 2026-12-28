@@ -1,0 +1,24 @@
+{% comment %}Histograma de notas (apps/paineis/graficos.histograma). Variável: g.{% endcomment %}
+<figure class="grafico">
+  <figcaption class="grafico__titulo">{{ g.titulo }}</figcaption>
+  <div class="grafico__corpo">
+    <div class="grafico__eixo-y" aria-hidden="true">{% for marca in g.marcas %}<span>{% if marca is not None %}{{ marca }}{% endif %}</span>{% endfor %}</div>
+    <svg class="grafico__area" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="{{ g.titulo }}: quantidade de alunos em cada faixa de 10 pontos ({{ g.n }} com nota). Os números estão na tabela abaixo.">
+      <line class="grafico__grade" x1="0" x2="100" y1="0" y2="0"/>
+      <line class="grafico__grade" x1="0" x2="100" y1="50" y2="50"/>
+      <line class="grafico__base" x1="0" x2="100" y1="100" y2="100"/>
+      {% for f in g.faixas %}{% if f.quantidade %}<rect class="grafico__marca" x="{{ f.x }}" y="{{ f.y }}" width="{{ f.largura }}" height="{{ f.altura }}"><title>{{ f.rotulo }}: {{ f.quantidade }} aluno{{ f.quantidade|pluralize }}</title></rect>{% endif %}{% endfor %}
+      {% if g.referencia is not None %}<line class="grafico__referencia" x1="{{ g.referencia }}" x2="{{ g.referencia }}" y1="0" y2="100"/>{% endif %}
+    </svg>
+    <div class="grafico__eixo-x grafico__eixo-x--escala" aria-hidden="true">{% for r in g.rotulos_x %}<span>{{ r }}</span>{% endfor %}</div>
+  </div>
+  <p class="grafico__nota">Alunos por nota (eixo de 0 a 100).{% if g.referencia is not None %} A linha tracejada marca {{ g.referencia }}, a média para aprovação.{% endif %}</p>
+  <details class="grafico__dados">
+    <summary>Ver os números do gráfico</summary>
+    <table class="tabela tabela--compacta">
+      <caption class="so-leitor">{{ g.titulo }}</caption>
+      <thead><tr><th scope="col">Nota</th><th scope="col" class="numero">Alunos</th></tr></thead>
+      <tbody>{% for f in g.faixas %}<tr><th scope="row">{{ f.rotulo }}</th><td class="numero">{{ f.quantidade }}</td></tr>{% endfor %}</tbody>
+    </table>
+  </details>
+</figure>

@@ -102,6 +102,26 @@ class FiltroDiarios(forms.Form):
     q = forms.CharField(label="Buscar por código ou disciplina", required=False, widget=forms.SearchInput())
     ano = forms.IntegerField(label="Ano letivo", required=False, min_value=2000, max_value=2100)
     situacao = forms.ChoiceField(label="Situação", required=False, choices=SITUACOES)
+    turma = forms.ModelChoiceField(label="Turma", required=False, queryset=None, empty_label="Todas")
+    disciplina = forms.ModelChoiceField(
+        label="Disciplina", required=False, queryset=None, empty_label="Todas"
+    )
+    bimestre = forms.TypedChoiceField(
+        label="Bimestre das notas",
+        required=False,
+        coerce=int,
+        empty_value=None,
+        choices=[("", "Todos"), *((b, f"Até o {b}º bimestre") for b in range(1, 5))],
+        help_text="Corte da versão vigente.",
+    )
+
+    def __init__(self, *args, usuario, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["turma"].queryset = escopo.turmas_visiveis(usuario).order_by(
+            "-ano_letivo", "identificador"
+        )
+        self.fields["disciplina"].queryset = escopo.disciplinas_visiveis(usuario).order_by("nome")
+        self.fields["turma"].label_from_instance = lambda t: f"{t.identificador} ({t.ano_letivo})"
 
 
 class FiltroCadastros(forms.Form):

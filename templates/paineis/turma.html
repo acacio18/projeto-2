@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% load interface %}
+{% block titulo %}Turma {{ turma.identificador }}{% endblock %}
+{% block conteudo %}
+<a class="voltar" href="{% url 'painel' %}?ano={{ turma.ano_letivo }}">{% icone "arrow-left" %}Painel</a>
+<div class="cabecalho-pagina">
+  <div>
+    <h1>Turma {{ turma.identificador }}</h1>
+    <p>{{ turma.curso.nome }} · {{ turma.serie }}º ano · {{ turma.ano_letivo }}.{% if atualizado_em %} <span class="carimbo">Notas confirmadas até {{ atualizado_em|date:"d/m/Y \à\s H:i" }}.</span>{% endif %}</p>
+  </div>
+  <div class="acoes acoes--compactas">
+    {% with primeira=colunas.0 %}{% if primeira %}<a class="botao botao--secundario" href="{% url 'diarios:comparar' %}?base={{ primeira.diario.pk }}&amp;modo=turma">{% icone "layout-dashboard" %}<span>Comparar disciplinas</span></a>{% endif %}{% endwith %}
+  </div>
+</div>
+
+{% if so_os_seus %}
+<div class="alerta alerta--info" role="status">{% icone "info" %}<p>Você vê só os diários desta turma dos quais é o professor responsável. A situação do ano de cada estudante considera só essas disciplinas.</p></div>
+{% endif %}
+
+<div class="grade-cartoes grade-cartoes--indicadores">
+  <div class="cartao indicador"><span class="indicador__valor numero">{{ resumo.estudantes }}</span><span class="indicador__rotulo">estudante{{ resumo.estudantes|pluralize }} com notas</span></div>
+  <div class="cartao indicador"><span class="indicador__valor numero">{{ resumo.com_notas }} de {{ resumo.disciplinas }}</span><span class="indicador__rotulo">disciplinas com notas</span></div>
+  <div class="cartao indicador"><span class="indicador__valor numero">{{ resumo.com_alerta }}</span><span class="indicador__rotulo">com alerta do Art. 64</span></div>
+  <div class="cartao indicador"><span class="indicador__valor numero">{{ resumo.com_componente_abaixo }}</span><span class="indicador__rotulo">com alguma média abaixo de {{ referencia }}</span></div>
+  <div class="cartao indicador"><span class="indicador__valor numero">{{ resumo.em_risco }}</span><span class="indicador__rotulo">em risco alto ou crítico em alguma disciplina</span></div>
+</div>
+
+{% if colunas %}
+<section class="bloco" aria-labelledby="titulo-disciplinas">
+  <h2 id="titulo-disciplinas">Disciplinas</h2>
+  <div class="grade-graficos">
+    <section class="cartao">{% include "parciais/graficos/barras.html" with g=grafico_medias %}</section>
+    <section class="cartao">
+      <h3 class="cartao__titulo" id="titulo-resumo-diarios">Resumo de cada diário</h3>
+      <div class="tabela-rolavel">
+        <table class="tabela tabela--compacta" aria-labelledby="titulo-resumo-diarios">
+          <thead><tr><th scope="col">Disciplina</th><th scope="col" class="numero">Até</th><th scope="col" class="numero">% com {{ referencia }}+</th><th scope="col">Alerta</th></tr></thead>
+          <tbody>
+            {% for c in colunas %}
+            <tr>
+              <th scope="row"><a href="{% url 'diarios:detalhe' c.diario.pk %}">{{ c.diario.disciplina.nome }}</a>{% if c.diario.professor %} <span class="nota">{{ c.diario.professor.nome }}</span>{% endif %}</th>
+              {% if c.tem_notas %}
+              <td class="numero">{% if c.completo %}MD{% else %}{{ c.corte }}º bim.{% endif %}</td>
+              <td class="numero">{{ c.satisfatorio }}{% if c.satisfatorio != "–" %}%{% endif %}</td>
+              <td>{% if c.alertas %}<span class="etiqueta etiqueta--aviso">{% icone "triangle-alert" %}Art. 64</span>{% else %}–{% endif %}</td>
+              {% else %}
+              <td colspan="3"><span class="etiqueta etiqueta--neutra">sem notas</span></td>
+              {% endif %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</section>
+
+<section class="bloco" aria-labelledby="titulo-mapa">
+  <h2 id="titulo-mapa">Estudantes × disciplinas</h2>
+  <p>A média de cada estudante em cada disciplina ({% if colunas.0.completo %}MD{% else %}até o bimestre de corte{% endif %} do diário). Primeiro quem tem mais médias abaixo de {{ referencia }}. A cor repete a faixa de desempenho; o número é o que vale.</p>
+  {% include "parciais/legenda_faixas.html" %}
+  <div class="tabela-rolavel">
+    <table class="tabela tabela--mapa">
+      <caption class="so-leitor">Média de cada estudante em cada disciplina, quantas estão abaixo de {{ referencia }} e a situação do ano</caption>
+      <thead>
+        <tr>
+          <th scope="col">Estudante</th>
+          {% for c in colunas %}<th scope="col" class="numero"><abbr title="{{ c.diario.disciplina.nome }}"><span aria-hidden="true">{{ c.diario.disciplina.nome|truncatechars:14 }}</span><span class="so-leitor">{{ c.diario.disciplina.nome }}</span></abbr></th>{% endfor %}
+          <th scope="col" class="numero">Abaixo de {{ referencia }}</th>
+          <th scope="col">Situação do ano (estimativa)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for l in linhas %}
+        <tr>
+          <th scope="row"><a href="{{ l.href }}">{{ l.nome }}</a></th>
+          {% for celula in l.celulas %}
+          <td class="numero{% if celula.classe %} celula--{{ celula.classe }}{% endif %}{% if celula.abaixo %} forte{% endif %}"{% if celula %} title="{{ celula.situacao }}{% if celula.risco %} · {{ celula.risco.rotulo }}{% endif %}"{% endif %}>{% if celula %}{{ celula.valor }}{% else %}<span class="so-leitor">não está no diário</span>–{% endif %}</td>
+          {% endfor %}
+          <td class="numero forte">{{ l.abaixo }}</td>
+          <td><span class="etiqueta etiqueta--{{ l.situacao_do_ano.estilo }}">{% icone l.situacao_do_ano.icone %}{{ l.situacao_do_ano.rotulo }}</span><span class="motivo">{{ l.situacao_do_ano.motivo }}{% if l.situacao_do_ano.artigos %} ({{ l.situacao_do_ano.artigos|join:", " }}){% endif %}</span></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="{{ colunas|length|add:3 }}">Ainda não há notas confirmadas nesta turma.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="nota">A situação do ano junta as disciplinas pelas regras dos Arts. 89, 92 a 94 do Regimento (por exemplo, em quantos componentes a média ficou abaixo do mínimo da Avaliação Final). É uma estimativa de apoio: quem decide é o Conselho de Classe.</p>
+</section>
+{% else %}
+<p class="nota">Não há diários desta turma que você possa ver.</p>
+{% endif %}
+{% endblock %}

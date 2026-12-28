@@ -34,7 +34,13 @@ Em desenvolvimento. Etapas concluídas:
 
 - **Carômetro:** envie o carômetro da turma do SUAP junto com os boletins. Nas telas do diário, clicar no nome do aluno mostra a foto dele.
 
-Próxima: E6 (painéis com gráficos).
+- **E6, painéis:**
+  - o **Painel** de cada perfil: o que pede atenção (leituras que falharam, notas para conferir, alertas do Art. 64, estudantes em risco), os seus diários, as turmas do curso (coordenação) e o uso do sistema (administração);
+  - o **painel da turma** (clique na turma): médias por disciplina e o mapa estudante × disciplina com a situação do ano;
+  - o **painel do estudante** (clique no nome): notas, frequência, situação, risco, posição na turma sem nomes dos colegas e sugestões;
+  - gráficos na aba de análise do diário (distribuição, faixas, evolução, dispersão e ranking), o **histórico** das versões com o que mudou e filtros de turma, disciplina e bimestre na lista de diários.
+
+Próxima: E7 (relatórios e exportações).
 
 ## Documentação
 

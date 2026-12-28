@@ -1,13 +1,16 @@
-"""Painel inicial de cada perfil (os painéis de turmas e alunos chegam na E6)."""
+"""Painéis (E6): o inicial de cada perfil, o da turma, o do estudante e o histórico do diário.
+
+As views só verificam o escopo (``apps.contas.escopo``) e entregam o que os módulos de montagem
+prepararam; fora do escopo, 404.
+"""
 
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.hashers import UNUSABLE_PASSWORD_PREFIX
-from django.db.models import Count, Q
-from django.shortcuts import redirect, render
+from django.http import JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_GET
 
 from apps.contas import escopo
-from apps.contas.models import Perfil
-from apps.importacao.models import StatusImportacao
+from apps.paineis import estudante, historico, perfil, turma
 
 
 def inicio(request):
@@ -15,23 +18,42 @@ def inicio(request):
 
 
 @login_required
+@require_GET
 def painel(request):
-    diarios = escopo.diarios_visiveis(request.user)
-    contexto = {
-        "resumo_diarios": {
-            "total": diarios.count(),
-            "com_notas": diarios.filter(importacoes__vigente=True).count(),
-            "aguardando": diarios.filter(importacoes__status=StatusImportacao.AGUARDANDO_CONFIRMACAO)
-            .distinct()
-            .count(),
-            "sem_turma": diarios.filter(turma__isnull=True).count(),
-        }
-    }
-    if escopo.pode_gerenciar_usuarios(request.user):
-        contexto["resumo_usuarios"] = escopo.usuarios_visiveis(request.user).aggregate(
-            ativos=Count("pk", filter=Q(is_active=True)),
-            professores=Count("pk", filter=Q(is_active=True, perfil=Perfil.PROFESSOR)),
-            coordenadores=Count("pk", filter=Q(is_active=True, perfil=Perfil.COORDENADOR)),
-            convites=Count("pk", filter=Q(is_active=True, password__startswith=UNUSABLE_PASSWORD_PREFIX)),
-        )
+    ano = request.GET.get("ano", "")
+    contexto = perfil.painel(request.user, int(ano) if ano.isdigit() else None)
     return render(request, "paineis/painel.html", contexto)
+
+
+@login_required
+@require_GET
+def em_andamento(request):
+    """Boletins visíveis ainda na fila: a página consulta isto e se recarrega quando acabar."""
+    quantos = escopo.importacoes_visiveis(request.user).filter(status__in=perfil.EM_ANDAMENTO).count()
+    return JsonResponse({"itens": [], "pendentes": quantos, "terminal": quantos == 0})
+
+
+@login_required
+@require_GET
+def painel_da_turma(request, pk):
+    alvo = escopo.obter_visivel(escopo.turmas_visiveis(request.user).select_related("curso"), pk)
+    return render(request, "paineis/turma.html", turma.painel_da_turma(request.user, alvo))
+
+
+@login_required
+@require_GET
+def painel_do_estudante(request, matricula):
+    alvo = get_object_or_404(escopo.estudantes_visiveis(request.user), matricula=matricula)
+    return render(request, "paineis/estudante.html", estudante.painel_do_estudante(request.user, alvo))
+
+
+@login_required
+@require_GET
+def historico_do_diario(request, pk):
+    diario = escopo.obter_visivel(
+        escopo.diarios_visiveis(request.user).select_related("disciplina", "turma", "curso"), pk
+    )
+    contexto = historico.historico_do_diario(
+        request.user, diario, de=request.GET.get("de"), para=request.GET.get("para")
+    )
+    return render(request, "paineis/historico.html", contexto)

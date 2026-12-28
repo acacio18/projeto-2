@@ -76,6 +76,21 @@ O usuário pediu que estas quatro pendências fossem resolvidas com base nas inf
 - **Comparações:** grupos com menos de 5 alunos levam aviso (`COMPARACAO_N_MINIMO`). Não há teste de significância apresentado como conclusão.
 - **Modelo estatístico (ID 25, camada b):** implementado e testado com dados sintéticos, mas **desligado por padrão** (`ANALYTICS_MODELO_ESTATISTICO`). Ele só aparece com histórico real de 2 anos ou mais e AUC ≥ 0,7 na validação temporal.
 
+## Decisões da E6 (28/12/2026)
+
+- **Gráficos em SVG desenhados no servidor, sem Chart.js:**
+  - funcionam sem JavaScript;
+  - não precisam de exceção na política de segurança (CSP) da E9;
+  - cada um tem a tabela com os mesmos números ("Ver os números do gráfico") e dica nativa (`<title>`) em cada marca;
+  - são testáveis no próprio HTML.
+
+  O plano previa Chart.js; a troca não muda nenhum requisito.
+- **Sem HTMX:** os filtros são formulários GET com botão. Enviar sozinho ao trocar a opção foi descartado, porque fere a WCAG 3.2.2: no Windows, as setas do teclado num `<select>` fechado disparam a troca a cada opção. A atualização automática quando um boletim termina de ser lido usa o `acompanhar.js` que já existia.
+- **Faixas de desempenho em barra segmentada, e não em rosca:** a skill UI/UX Pro Max (domínio de gráficos) desaconselha pizza e rosca por acessibilidade.
+- **Cores dos gráficos:** séries e faixas foram validadas pela regra da skill de visualização (luminosidade, croma, distância para daltonismo de protanopia e deuteranopia, contraste) nos dois temas, em `tests/paineis/test_paleta_graficos.py`.
+- **Posição relativa do estudante:** só "à frente de X% da turma", sem nomes dos colegas e sem o número do ranking denso.
+- **Parâmetros numa consulta só:** `parametros.carregar` passou a buscar todas as chaves de uma vez. Os painéis montam os parâmetros de cada diário, e o banco do servidor de testes (Neon, São Paulo) fica longe do Render (Virgínia).
+
 ## Carômetro e fotos dos estudantes (17/12/2026)
 
 - **Pedido do usuário:** enviar o carômetro da turma (PDF padrão do SUAP) junto com os boletins e mostrar a foto do aluno ao clicar no nome.

@@ -251,3 +251,32 @@ def test_capturas(page, live_server):
         page.wait_for_function("img => img.complete && img.naturalWidth > 0", arg=foto.element_handle())
         page.screenshot(path=str(Path(PASTA) / f"31-foto-do-aluno-{largura}-{tema}.png"))
         page.keyboard.press("Escape")  # fecha o cartão: a próxima volta abre de novo
+
+
+def test_capturas_dos_paineis(page, live_server):
+    """E6: painel de cada perfil, turma, estudante, gráficos do diário e histórico."""
+    from tests.e2e.test_paineis_navegador import _entrar as entrar_no_painel
+    from tests.e2e.test_paineis_navegador import _escola
+
+    base = live_server.url
+    escola = _escola()
+    AdminFactory(email="ada.admin@ifpb.edu.br", nome="Ada Lovelace")
+    diario = escola["diarios"][3].pk  # Matemática III: alerta do Art. 64 e estudantes em risco
+    telas = [
+        ("prof@ifpb.edu.br", "/painel/", "40-painel-professor"),
+        ("coord@ifpb.edu.br", "/painel/", "41-painel-coordenacao"),
+        ("ada.admin@ifpb.edu.br", "/painel/", "42-painel-admin"),
+        ("coord@ifpb.edu.br", f"/turmas/{escola['turma'].pk}/", "43-turma"),
+        ("coord@ifpb.edu.br", f"/estudantes/{escola['aluno'].matricula}/", "44-estudante"),
+        ("coord@ifpb.edu.br", f"/diarios/{diario}/?aba=indicadores", "45-graficos-do-diario"),
+        ("coord@ifpb.edu.br", f"/diarios/{escola['diarios'][0].pk}/historico/", "46-historico"),
+    ]
+    atual = None
+    for email, caminho, nome in telas:
+        if email != atual:
+            page.context.clear_cookies()
+            entrar_no_painel(page, base, email)
+            atual = email
+        page.goto(base + caminho)
+        for largura, tema in [(1440, "claro"), (1440, "escuro"), (375, "claro")]:
+            _foto(page, nome, largura, tema)

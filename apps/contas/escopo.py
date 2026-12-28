@@ -172,3 +172,11 @@ def matriculas_com_foto(matriculas) -> set[str]:
     return set(
         FotoEstudante.objects.filter(matricula__in=list(matriculas)).values_list("matricula", flat=True)
     )
+
+
+def estudantes_visiveis(usuario):
+    """Estudantes de algum diário que o usuário vê (painel do estudante, ID 20). Não existe perfil
+    Aluno: o painel é sobre o estudante, visto por professores e coordenação."""
+    from apps.academico.models import Estudante  # importação tardia, como acima
+
+    return Estudante.objects.filter(matriculas__diario__in=diarios_visiveis(usuario)).distinct()

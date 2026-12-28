@@ -1,0 +1,10 @@
+{% comment %}Barra segmentada: um todo dividido em partes (apps/paineis/graficos.segmentos). Variável: g.{% endcomment %}
+<figure class="grafico">
+  <figcaption class="grafico__titulo">{{ g.titulo }}</figcaption>
+  <svg class="grafico-segmentos" viewBox="0 0 100 10" preserveAspectRatio="none" role="img" aria-label="{{ g.titulo }}: {% for p in g.partes %}{{ p.rotulo }}, {{ p.quantidade }} ({{ p.percentual }}{% if p.percentual != '–' %}%{% endif %}){% if not forloop.last %}; {% endif %}{% endfor %}">
+    {% for p in g.partes %}{% if p.quantidade %}<rect class="grafico-segmentos__parte grafico-segmentos__parte--{{ p.classe }}" x="{{ p.x }}" y="0" width="{{ p.largura }}" height="10"><title>{{ p.rotulo }}: {{ p.quantidade }} ({{ p.percentual }}%)</title></rect>{% endif %}{% endfor %}
+  </svg>
+  <ul class="grafico-legenda grafico-legenda--tabela" role="list">
+    {% for p in g.partes %}<li><span class="grafico-legenda__amostra grafico-segmentos__parte--{{ p.classe }}" aria-hidden="true"></span><span>{{ p.rotulo }}{% if p.detalhe %} <span class="grafico__detalhe">{{ p.detalhe }}</span>{% endif %}<span class="so-leitor">:</span></span><span class="numero forte">{{ p.quantidade }}</span><span class="numero grafico__detalhe">{% if p.percentual != "–" %}{{ p.percentual }}%{% endif %}</span></li>{% endfor %}
+  </ul>
+</figure>

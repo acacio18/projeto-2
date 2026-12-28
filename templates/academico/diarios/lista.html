@@ -46,12 +46,12 @@
         <td class="tabela__principal"><a href="{% url 'diarios:detalhe' diario.pk %}">{{ diario.disciplina.nome }}</a></td>
         <td data-rotulo="Diário" class="numero">{{ diario.codigo }}</td>
         <td data-rotulo="Curso">{{ diario.curso.nome }}</td>
-        <td data-rotulo="Turma">{% if diario.turma %}{{ diario.turma.identificador }}{% else %}<span class="etiqueta etiqueta--neutra">sem turma</span>{% endif %}</td>
+        <td data-rotulo="Turma">{% if diario.turma %}<a href="{% url 'paineis:turma' diario.turma_id %}">{{ diario.turma.identificador }}</a>{% else %}<span class="etiqueta etiqueta--neutra">sem turma</span>{% endif %}</td>
         <td data-rotulo="Professor">{% if diario.professor %}{{ diario.professor.nome }}{% else %}<span class="etiqueta etiqueta--neutra">sem professor</span>{% endif %}</td>
         <td data-rotulo="Ano/período" class="numero">{{ diario.ano_letivo }}/{{ diario.periodo_letivo }}</td>
         <td data-rotulo="Notas">
           {% if diario.aguardando %}<span class="etiqueta etiqueta--aviso">{% icone "file-text" %}aguardando confirmação</span>
-          {% elif diario.versao_vigente %}<span class="etiqueta etiqueta--sucesso">{% icone "check" %}versão {{ diario.versao_vigente }}</span>
+          {% elif diario.versao_vigente %}<span class="etiqueta etiqueta--sucesso">{% icone "check" %}versão {{ diario.versao_vigente }} · até o {{ diario.corte_vigente }}º bim.</span>
           {% else %}<span class="etiqueta etiqueta--neutra">sem notas</span>{% endif %}
         </td>
       </tr>

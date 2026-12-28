@@ -107,3 +107,13 @@ def test_recuperacao_entre_bimestres():
 def test_recuperacao_na_avaliacao_final():
     indice = recuperacao.na_avaliacao_final([(50, 95, 68), (59, 33, 49), (80, None, 80), (None, None, None)])
     assert (indice.casos, indice.recuperados, indice.ganho_medio) == (2, 1, D(18 - 10) / 2)
+
+
+def test_a_frente_de_conta_os_colegas_com_nota_menor():
+    turma = [D(50), D(60), D(70), D(70), D(90), None]
+    assert descritiva.a_frente_de(D(70), turma) == D(50)  # 2 de 4 colegas (o outro 70 empata)
+    assert descritiva.a_frente_de(D(90), turma) == D(100)
+    assert descritiva.a_frente_de(D(50), turma) == D(0)
+    assert descritiva.a_frente_de(None, turma) is None
+    assert descritiva.a_frente_de(D(80), [D(80)]) is None  # sozinho, sem colegas com nota
+    assert descritiva.a_frente_de(D(80), [D(60)]) == D(100)  # quem pergunta pode não estar na lista

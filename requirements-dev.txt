@@ -4,6 +4,8 @@
 #
 #    pip-compile --strip-extras requirements-dev.in
 #
+axe-playwright-python==0.1.10
+    # via -r requirements-dev.in
 bandit==1.9.4
     # via -r requirements-dev.in
 boolean-py==5.0
@@ -90,7 +92,9 @@ platformdirs==4.13.5
     #   pip-audit
     #   virtualenv
 playwright==1.64.1
-    # via pytest-playwright
+    # via
+    #   axe-playwright-python
+    #   pytest-playwright
 pluggy==1.7.0
     # via
     #   pytest

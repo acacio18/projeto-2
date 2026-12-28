@@ -118,8 +118,10 @@ def _sugestoes(codigos) -> list[dict]:
     ]
 
 
-def riscos_para_a_tela(dados: dict, estatistico: dict | None = None) -> dict:
-    """Aba "Riscos e recomendações": estudantes do maior para o menor risco e as sugestões usadas."""
+def riscos_para_a_tela(dados: dict, estatistico: dict | None = None, *, nivel: str | None = None) -> dict:
+    """Aba "Riscos e recomendações": estudantes do maior para o menor risco e as sugestões usadas.
+
+    ``nivel`` (código de ``ESTILOS_DO_RISCO``) filtra a tabela a um nível só (ID 21: tabela filtrável)."""
     estudantes = []
     for aluno in dados["alunos"]:
         if aluno["risco"] is None:
@@ -137,11 +139,18 @@ def riscos_para_a_tela(dados: dict, estatistico: dict | None = None) -> dict:
         )
     estudantes.sort(key=lambda a: (-a["risco"]["nivel"], Decimal(a["referencia"] or 0), a["ordem"]))
     usadas = dict.fromkeys(s["codigo"] for a in estudantes for s in a["sugestoes"])
+    nivel = nivel if nivel in ESTILOS_DO_RISCO else None
+    if nivel:
+        em_risco, sem_risco = [a for a in estudantes if a["risco"]["codigo"] == nivel], []
+    else:
+        em_risco = [a for a in estudantes if a["risco"]["codigo"] != "ADEQUADO"]
+        sem_risco = [a for a in estudantes if a["risco"]["codigo"] == "ADEQUADO"]
     return {
         "corte": dados["corte"],
         "completo": dados["completo"],
-        "em_risco": [a for a in estudantes if a["risco"]["codigo"] != "ADEQUADO"],
-        "sem_risco": [a for a in estudantes if a["risco"]["codigo"] == "ADEQUADO"],
+        "nivel": nivel,
+        "em_risco": em_risco,
+        "sem_risco": sem_risco,
         "niveis": [
             n | dict(zip(("estilo", "icone"), ESTILOS_DO_RISCO[n["codigo"]], strict=True))
             for n in dados["riscos"]

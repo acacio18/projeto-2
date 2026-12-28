@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% load interface %}
+{% block titulo %}Histórico · {{ diario.disciplina.nome }} ({{ diario.codigo }}){% endblock %}
+{% block conteudo %}
+<a class="voltar" href="{% url 'diarios:detalhe' diario.pk %}">{% icone "arrow-left" %}{{ diario.disciplina.nome }}</a>
+<div class="cabecalho-pagina">
+  <div>
+    <h1>Histórico do diário</h1>
+    <p>{{ diario.disciplina.nome }} · diário {{ diario.codigo }} · {{ diario.ano_letivo }}/{{ diario.periodo_letivo }}{% if diario.turma %} · turma {{ diario.turma.identificador }}{% endif %}</p>
+  </div>
+</div>
+
+<section class="bloco" aria-labelledby="titulo-linha-do-tempo">
+  <h2 id="titulo-linha-do-tempo">Envios e versões</h2>
+  {% if envios %}
+  <ol class="linha-do-tempo" role="list">
+    {% for i in envios %}
+    <li class="linha-do-tempo__item">
+      <p class="linha-do-tempo__quando">{{ i.criada_em|date:"d/m/Y H:i" }}</p>
+      <div>
+        <p>{% include "importacao/_situacao.html" with importacao=i %} {% if i.numero_versao %}<strong>Versão {{ i.numero_versao }}</strong>{% else %}Envio{% endif %} até o {{ i.bimestre_corte }}º bimestre{% if i.vigente %} <span class="etiqueta etiqueta--sucesso">{% icone "check" %}vigente</span>{% endif %}</p>
+        <p class="nota">Enviado por {{ i.enviada_por.nome }}{% if i.confirmada_por %}; confirmado por {{ i.confirmada_por.nome }} em {{ i.confirmada_em|date:"d/m/Y H:i" }}{% endif %}.{% if i.metodo_extracao %} Leitura: {{ i.get_metodo_extracao_display }}.{% endif %} <a href="{% url 'importacoes:detalhe' i.pk %}">Detalhes do envio</a></p>
+      </div>
+    </li>
+    {% endfor %}
+  </ol>
+  {% else %}
+  <p class="nota">Nenhum boletim enviado para este diário.</p>
+  {% endif %}
+</section>
+
+<section class="bloco" aria-labelledby="titulo-diferencas">
+  <h2 id="titulo-diferencas">O que mudou entre versões</h2>
+  {% if confirmadas|length > 1 %}
+  <form method="get" class="filtros filtros--compactos" aria-label="Escolher as versões comparadas">
+    <div class="campo">
+      <label class="campo__rotulo" for="versao-de">Da versão</label>
+      <select id="versao-de" name="de">{% for v in confirmadas %}<option value="{{ v.pk }}"{% if comparacao and v == comparacao.antes %} selected{% endif %}>Versão {{ v.numero_versao }} ({{ v.confirmada_em|date:"d/m/Y" }})</option>{% endfor %}</select>
+    </div>
+    <div class="campo">
+      <label class="campo__rotulo" for="versao-para">Para a versão</label>
+      <select id="versao-para" name="para">{% for v in confirmadas %}<option value="{{ v.pk }}"{% if comparacao and v == comparacao.depois %} selected{% endif %}>Versão {{ v.numero_versao }} ({{ v.confirmada_em|date:"d/m/Y" }})</option>{% endfor %}</select>
+    </div>
+    <div class="campo">
+      <button type="submit" class="botao botao--secundario">{% icone "search" %}<span>Comparar</span></button>
+    </div>
+  </form>
+  {% if comparacao %}
+  {% if comparacao.diferencas %}
+  <div class="tabela-rolavel">
+    <table class="tabela tabela--cartoes tabela--mudancas">
+      <caption>Da versão {{ comparacao.antes.numero_versao }} para a versão {{ comparacao.depois.numero_versao }}: {{ comparacao.diferencas|length }} estudante{{ comparacao.diferencas|length|pluralize }} com mudança</caption>
+      <thead><tr><th scope="col">Estudante</th><th scope="col">O que mudou</th></tr></thead>
+      <tbody>
+        {% for d in comparacao.diferencas %}
+        <tr>
+          <td class="tabela__principal"><a href="{% url 'paineis:estudante' d.matricula %}">{{ d.nome }}</a></td>
+          <td data-rotulo="O que mudou">{% if d.tipo == "entrou" %}<span class="etiqueta etiqueta--info">{% icone "plus" %}entrou no boletim</span>{% elif d.tipo == "saiu" %}<span class="etiqueta etiqueta--neutra">{% icone "circle-x" %}saiu do boletim</span>{% else %}<ul class="motivos">{% for m in d.mudancas %}<li>{{ m.campo }}: <span class="numero">{{ m.antes }}</span> → <span class="numero forte">{{ m.depois }}</span></li>{% endfor %}</ul>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="nota">As versões {{ comparacao.antes.numero_versao }} e {{ comparacao.depois.numero_versao }} têm os mesmos valores.</p>
+  {% endif %}
+  {% else %}
+  <p class="nota">Escolha duas versões diferentes.</p>
+  {% endif %}
+  {% else %}
+  <p class="nota">A comparação aparece quando o diário tiver duas versões confirmadas ou mais.</p>
+  {% endif %}
+</section>
+
+{% if outros_anos %}
+<section class="bloco cartao" aria-labelledby="titulo-outros-anos">
+  <h2 class="so-leitor" id="titulo-outros-anos">A mesma disciplina em outros anos</h2>
+  {% include "parciais/graficos/barras.html" with g=outros_anos %}
+  <p class="nota">Pela versão vigente de cada diário que você pode ver. Para comparar em detalhe, use <a href="{% url 'diarios:comparar' %}?base={{ diario.pk }}&amp;modo=anos">Comparar diários</a>.</p>
+</section>
+{% endif %}
+{% endblock %}

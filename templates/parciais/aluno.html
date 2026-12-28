@@ -2,5 +2,8 @@
   <img class="cartao-aluno__foto" src="{% url 'foto_do_estudante' matricula %}" alt="Foto de {{ nome }}" width="225" height="300" loading="lazy" decoding="async">
   <p class="cartao-aluno__nome">{{ nome }}</p>
   <p class="cartao-aluno__matricula">Matrícula {{ matricula }}</p>
-  <button type="button" class="botao botao--secundario" popovertarget="foto-{{ matricula }}" popovertargetaction="hide">{% icone "x" %}<span>Fechar</span></button>
-</div>{% else %}{{ nome }}{% endif %}
+  <div class="cartao-aluno__acoes">
+    <a class="botao" href="{% url 'paineis:estudante' matricula %}">{% icone "layout-dashboard" %}<span>Painel do estudante</span></a>
+    <button type="button" class="botao botao--secundario" popovertarget="foto-{{ matricula }}" popovertargetaction="hide">{% icone "x" %}<span>Fechar</span></button>
+  </div>
+</div>{% else %}<a class="aluno-link" href="{% url 'paineis:estudante' matricula %}">{{ nome }}</a>{% endif %}

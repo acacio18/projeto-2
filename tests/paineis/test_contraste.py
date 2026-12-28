@@ -32,6 +32,11 @@ PARES_TEXTO = [
     ("--cor-sucesso", "--cor-sucesso-fundo"),
     ("--cor-aviso", "--cor-aviso-fundo"),
     ("--cor-texto", "--cor-neutro-fundo"),
+    ("--cor-info", "--cor-info-fundo"),
+    ("--cor-texto", "--cor-celula-critica"),
+    ("--cor-texto", "--cor-celula-mediana"),
+    ("--cor-texto", "--cor-celula-boa"),
+    ("--cor-texto", "--cor-celula-excelente"),
 ]
 # (componente, fundo) que precisam de 3:1 (contornos de campos e foco, WCAG 1.4.11)
 PARES_COMPONENTE = [
@@ -102,3 +107,13 @@ def test_componentes_tem_contraste_minimo_de_3(tema, frente, fundo):
 @pytest.mark.parametrize(("frente", "fundo"), BOTAO_PERIGO)
 def test_botao_de_perigo(frente, fundo):
     assert contraste(frente, _resolver(CLARO, fundo)) >= 4.5
+
+
+def test_css_sem_bloco_orfao():
+    """Um ``}`` sobrando faz o navegador descartar a regra seguinte sem avisar (aconteceu na E6)."""
+    css = re.sub(r"/\*.*?\*/", "", CSS, flags=re.S)
+    profundidade = 0
+    for numero, linha in enumerate(css.splitlines(), start=1):
+        profundidade += linha.count("{") - linha.count("}")
+        assert profundidade >= 0, f"chave fechada sem abrir (linha {numero}, sem comentários): {linha}"
+    assert profundidade == 0

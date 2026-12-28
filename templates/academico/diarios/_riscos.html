@@ -12,10 +12,10 @@
       <h3 class="cartao__titulo" id="titulo-niveis">{% icone "users" %}Estudantes por nível</h3>
       <ul class="lista-contagem">
         {% for n in riscos.niveis %}
-        <li><span class="etiqueta etiqueta--{{ n.estilo }}">{% icone n.icone %}{{ n.rotulo }}</span><span class="numero forte">{{ n.quantidade }}</span></li>
+        <li><a class="filtro-nivel" href="?importacao={{ selecionada.pk }}&amp;aba=riscos&amp;nivel={{ n.codigo }}#lista-riscos"{% if riscos.nivel == n.codigo %} aria-current="true"{% endif %}><span class="etiqueta etiqueta--{{ n.estilo }}">{% icone n.icone %}{{ n.rotulo }}</span></a><span class="numero forte">{{ n.quantidade }}</span></li>
         {% endfor %}
       </ul>
-      <p class="nota">Cancelados ficam de fora.</p>
+      <p class="nota">Clique num nível para ver só os estudantes dele. Cancelados ficam de fora.</p>
     </section>
 
     <section class="cartao cartao--largo" aria-labelledby="titulo-sugestoes-turma">
@@ -43,7 +43,11 @@
   </div>
   {% endif %}
 
-  <h3 class="subtitulo">Estudantes que pedem atenção ({{ riscos.em_risco|length }})</h3>
+  {% if riscos.nivel %}
+  <h3 class="subtitulo" id="lista-riscos">Estudantes no nível escolhido ({{ riscos.em_risco|length }}) <a class="botao botao--secundario botao--pequeno" href="?importacao={{ selecionada.pk }}&amp;aba=riscos#lista-riscos">{% icone "x" %}<span>Mostrar todos</span></a></h3>
+  {% else %}
+  <h3 class="subtitulo" id="lista-riscos">Estudantes que pedem atenção ({{ riscos.em_risco|length }})</h3>
+  {% endif %}
   {% if riscos.em_risco %}
   <div class="tabela-rolavel">
     <table class="tabela tabela--cartoes tabela--riscos">
@@ -64,7 +68,7 @@
     </table>
   </div>
   {% else %}
-  <p class="nota">Nenhum estudante em atenção ou em risco nesta versão.</p>
+  <p class="nota">{% if riscos.nivel %}Nenhum estudante neste nível.{% else %}Nenhum estudante em atenção ou em risco nesta versão.{% endif %}</p>
   {% endif %}
 
   {% if riscos.sem_risco %}

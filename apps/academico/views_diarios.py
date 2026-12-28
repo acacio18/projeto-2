@@ -22,6 +22,8 @@ from apps.contas import escopo
 from apps.importacao import servicos as versoes
 from apps.importacao.models import Importacao, StatusImportacao
 from apps.notas import consultas
+from apps.paineis.comum import regras_do_ano
+from apps.paineis.diario import graficos_do_diario
 
 POR_PAGINA = 25
 
@@ -39,19 +41,20 @@ def _exigir_gerencia(request, diario):
 
 @login_required
 def lista(request):
-    vigente = Importacao.objects.filter(diario=OuterRef("pk"), vigente=True).values("numero_versao")[:1]
+    vigente = Importacao.objects.filter(diario=OuterRef("pk"), vigente=True)
     diarios = (
         escopo.diarios_visiveis(request.user)
         .select_related("curso", "disciplina", "turma", "professor")
         .annotate(
-            versao_vigente=Subquery(vigente),
+            versao_vigente=Subquery(vigente.values("numero_versao")[:1]),
+            corte_vigente=Subquery(vigente.values("bimestre_corte")[:1]),
             aguardando=Count(
                 "importacoes", filter=Q(importacoes__status=StatusImportacao.AGUARDANDO_CONFIRMACAO)
             ),
         )
         .order_by("-ano_letivo", "disciplina__nome", "codigo")
     )
-    filtro = FiltroDiarios(request.GET or None)
+    filtro = FiltroDiarios(request.GET or None, usuario=request.user)
     if filtro.is_valid():
         dados = filtro.cleaned_data
         if dados["q"]:
@@ -62,6 +65,12 @@ def lista(request):
             )
         if dados["ano"]:
             diarios = diarios.filter(ano_letivo=dados["ano"])
+        if dados["turma"]:
+            diarios = diarios.filter(turma=dados["turma"])
+        if dados["disciplina"]:
+            diarios = diarios.filter(disciplina=dados["disciplina"])
+        if dados["bimestre"]:
+            diarios = diarios.filter(corte_vigente=dados["bimestre"])
         situacao = dados["situacao"]
         if situacao == "com_notas":
             diarios = diarios.filter(versao_vigente__isnull=False)
@@ -121,11 +130,17 @@ def detalhe(request, pk):
         diario.matriculas.values_list("estudante__matricula", flat=True)
     )
     if selecionada and aba == "indicadores":
-        contexto["indicadores"] = apresentacao.para_a_tela(indicadores_da_versao(selecionada))
+        dados = indicadores_da_versao(selecionada)
+        contexto["indicadores"] = apresentacao.para_a_tela(dados)
+        contexto["graficos"] = graficos_do_diario(
+            dados, referencia=regras_do_ano(diario.ano_letivo).rendimento_satisfatorio_minimo
+        )
     elif selecionada and aba == "riscos":
         dados = indicadores_da_versao(selecionada)
         estatistico = modelo.probabilidades(selecionada, dados)
-        contexto["riscos"] = apresentacao.riscos_para_a_tela(dados, estatistico)
+        contexto["riscos"] = apresentacao.riscos_para_a_tela(
+            dados, estatistico, nivel=request.GET.get("nivel")
+        )
     return render(request, "academico/diarios/detalhe.html", contexto)
 
 

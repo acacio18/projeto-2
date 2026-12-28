@@ -1,0 +1,20 @@
+{% comment %}Barras horizontais de 0 a 100 (apps/paineis/graficos.barras). Variáveis: g; opcional: posicao (mostra a coluna de posição).{% endcomment %}
+<figure class="grafico">
+  <figcaption class="grafico__titulo">{{ g.titulo }}</figcaption>
+  <ol class="grafico-barras" role="list">
+    {% for l in g.linhas %}
+    <li class="grafico-barras__linha">
+      {% if posicao %}<span class="grafico-barras__posicao numero">{% if l.posicao %}{{ l.posicao }}º{% else %}–{% endif %}</span>{% endif %}
+      <span class="grafico-barras__rotulo">{% if l.href %}<a href="{{ l.href }}">{{ l.rotulo }}</a>{% else %}{{ l.rotulo }}{% endif %}{% if l.detalhe %} <span class="grafico__detalhe">{{ l.detalhe }}</span>{% endif %}</span>
+      <svg class="grafico-barras__trilha" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
+        {% if l.largura %}<rect class="grafico__marca" x="0" y="1" width="{{ l.largura }}" height="8"/>{% endif %}
+        {% if g.referencia is not None %}<line class="grafico__referencia" x1="{{ g.referencia }}" x2="{{ g.referencia }}" y1="0" y2="10"/>{% endif %}
+      </svg>
+      <span class="grafico-barras__valor numero">{{ l.valor_formatado }}</span>
+    </li>
+    {% empty %}
+    <li class="nota">Sem dados para mostrar.</li>
+    {% endfor %}
+  </ol>
+  <p class="grafico__nota">Barras de 0 a 100{% if g.referencia is not None %}; a linha tracejada marca {{ g.referencia }}, a média para aprovação{% endif %}.</p>
+</figure>

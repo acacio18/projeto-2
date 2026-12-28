@@ -255,7 +255,7 @@ def test_painel_do_admin_resume_os_usuarios(cliente_admin):
     convidado.set_unusable_password()
     convidado.save()
     ProfessorFactory(is_active=False)
-    resumo = cliente_admin.get(reverse("painel")).context["resumo_usuarios"]
+    resumo = cliente_admin.get(reverse("painel")).context["administracao"]["usuarios"]
     assert resumo == {"ativos": 5, "professores": 3, "coordenadores": 1, "convites": 1}
 
 

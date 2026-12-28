@@ -72,6 +72,7 @@ A tela do diário mostra a situação **do componente**. A do estudante no ano d
 | Faixas de desempenho | Crítica [0, 40), Mediana [40, 70), Boa [70, 86), Excelente [86, 100] (PRC-06) |
 | z-score | (nota − média) / desvio; vazio se todos tiraram o mesmo |
 | Posição (ranking, ID 22) | ranking denso: maior nota em 1º, empates na mesma posição, sem pular números. Só para professores e coordenação |
+| "À frente de X% da turma" (painel do estudante, ID 20) | `a_frente_de`: % dos colegas (o próprio estudante sai da conta uma vez) com média de referência **menor**; empates não contam. Sem nomes dos colegas. No painel do estudante aparece só este percentual, porque o ranking denso ("11º" com muitos empates acima) confundia ao lado dele |
 
 A coluna de referência é a MD do boletim quando o corte é o 4º bimestre. Antes disso, é a média das notas lançadas até o corte.
 
@@ -167,3 +168,19 @@ Como funcionam:
 - **Validação temporal:** treina nos anos antigos e testa no mais recente.
 - **Quando aparece:** com 2 anos ou mais, 30 alunos ou mais, os dois desfechos presentes e **AUC ≥ 0,7** na validação. Aí retreina com todos os anos e mostra a "chance estimada de ficar abaixo de 70" de cada estudante, junto com a AUC e os anos usados.
 - **Métricas calculadas:** AUC (Mann-Whitney), Brier, sensibilidade e especificidade no limiar de 50%.
+
+## Painéis (E6, `apps/paineis`)
+
+Os painéis não fazem contas novas: leem o snapshot de cada versão vigente (`indicadores_da_versao`) e os parâmetros do ano letivo (`regras_do_ano`, que é `parametros.carregar` em 31/12 do ano).
+
+| Número na tela | Origem |
+|---|---|
+| Média do diário (cartões, turma, outros anos) | `descritiva.resumir` das médias de referência dos alunos que contam (sem cancelados e "fora das comparações"); igual à média da coluna MD do snapshot com o ano completo |
+| "% com 70+" na turma | `percentual_satisfatorio` do mesmo resumo, com o limite `rendimento_satisfatorio_minimo` |
+| Alerta do Art. 64 | colunas do snapshot com `conselho.dispara` |
+| Em risco | estudantes com risco ALTO ou CRÍTICO no snapshot (`NIVEIS_DE_RISCO_ALTO`) |
+| Cor das células (mapa da turma, notas do estudante) | faixa de desempenho da nota (`FAIXAS_DESEMPENHO`, PRC-06); o número continua escrito na célula |
+| Situação do ano (turma e estudante) | `situacao.situacao_do_estudante` com os componentes **visíveis** para quem olha (o professor vê só os seus diários e a tela avisa) |
+| Média do estudante no ano | média simples das médias de referência das disciplinas visíveis; só apoio visual, sem valor normativo |
+| Histograma | faixas de 10 pontos, [0, 10) … [90, 100] (a última inclui o 100) |
+| Diferenças entre versões | por matrícula: nota e faltas de cada bimestre, MD, AF, MFD, total de faltas e situação no SUAP; estudantes que entraram ou saíram |

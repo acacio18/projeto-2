@@ -1,0 +1,30 @@
+{% comment %}Linhas de 0 a 100 por categoria (apps/paineis/graficos.linhas). Variável: g.{% endcomment %}
+<figure class="grafico">
+  <figcaption class="grafico__titulo">{{ g.titulo }}</figcaption>
+  {% if g.legenda %}<ul class="grafico-legenda" role="list">{% for s in g.series %}<li><span class="grafico-legenda__linha grafico__serie--{{ s.classe }}" aria-hidden="true"></span>{{ s.rotulo }}</li>{% endfor %}</ul>{% endif %}
+  <div class="grafico__corpo">
+    <div class="grafico__eixo-y" aria-hidden="true"><span>100</span><span>50</span><span>0</span></div>
+    <svg class="grafico__area" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="{{ g.titulo }}, de 0 a 100. Os valores estão na tabela abaixo.">
+      <line class="grafico__grade" x1="0" x2="100" y1="0" y2="0"/>
+      <line class="grafico__grade" x1="0" x2="100" y1="50" y2="50"/>
+      <line class="grafico__base" x1="0" x2="100" y1="100" y2="100"/>
+      {% if g.y_referencia %}<line class="grafico__referencia" x1="0" x2="100" y1="{{ g.y_referencia }}" y2="{{ g.y_referencia }}"/>{% endif %}
+      {% for s in g.series %}
+      {% if s.caminho %}<path class="grafico__linha grafico__serie--{{ s.classe }}" d="{{ s.caminho }}"/>{% endif %}
+      {% for p in s.pontos %}<line class="grafico__ponto grafico__serie--{{ s.classe }}" x1="{{ p.x }}" x2="{{ p.x }}" y1="{{ p.y }}" y2="{{ p.y }}"><title>{{ s.rotulo }}: {{ p.valor }}</title></line>{% endfor %}
+      {% endfor %}
+    </svg>
+    <div class="grafico__eixo-x grafico__eixo-x--categorias" aria-hidden="true">{% for r in g.rotulos_x %}<span>{{ r }}</span>{% endfor %}</div>
+  </div>
+  {% if g.referencia is not None %}<p class="grafico__nota">A linha tracejada marca {{ g.referencia }}, a média para aprovação.</p>{% endif %}
+  <details class="grafico__dados">
+    <summary>Ver os números do gráfico</summary>
+    <div class="tabela-rolavel">
+      <table class="tabela tabela--compacta">
+        <caption class="so-leitor">{{ g.titulo }}</caption>
+        <thead><tr><th scope="col">Série</th>{% for r in g.rotulos_x %}<th scope="col" class="numero">{{ r }}</th>{% endfor %}</tr></thead>
+        <tbody>{% for s in g.series %}<tr><th scope="row">{{ s.rotulo }}</th>{% for v in s.valores_formatados %}<td class="numero">{{ v }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+      </table>
+    </div>
+  </details>
+</figure>

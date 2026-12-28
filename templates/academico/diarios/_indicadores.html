@@ -26,6 +26,14 @@
   </div>
   {% endif %}
 
+  <h3 class="subtitulo">Gráficos da turma</h3>
+  <div class="grade-graficos">
+    <section class="cartao">{% include "parciais/graficos/histograma.html" with g=graficos.histograma %}</section>
+    <section class="cartao">{% include "parciais/graficos/segmentos.html" with g=graficos.faixas %}<p class="grafico__nota">Pela {{ indicadores.referencia }}. Faixas exploratórias (PRC-06).</p></section>
+    <section class="cartao">{% include "parciais/graficos/linhas.html" with g=graficos.evolucao %}</section>
+    <section class="cartao">{% include "parciais/graficos/caixas.html" with g=graficos.caixas %}</section>
+  </div>
+
   <div class="grade-indicadores">
     <section class="cartao" aria-labelledby="titulo-situacoes">
       <h3 class="cartao__titulo" id="titulo-situacoes">{% icone "users" %}Situação projetada</h3>
@@ -35,20 +43,6 @@
         {% endfor %}
       </ul>
       <p class="nota">Pelas regras dos Arts. 88 a 92 do Regimento, com {% if indicadores.completo %}a média da disciplina do boletim{% else %}as notas lançadas até agora{% endif %}.</p>
-    </section>
-
-    <section class="cartao" aria-labelledby="titulo-faixas">
-      <h3 class="cartao__titulo" id="titulo-faixas">{% icone "layout-dashboard" %}Faixas de desempenho</h3>
-      <table class="tabela tabela--compacta">
-        <caption class="so-leitor">Alunos por faixa da {{ indicadores.referencia }}</caption>
-        <thead><tr><th scope="col">Faixa</th><th scope="col" class="numero">Alunos</th><th scope="col" class="numero">%</th></tr></thead>
-        <tbody>
-          {% for f in indicadores.faixas %}
-          <tr><th scope="row">{{ f.rotulo }} <span class="nota">{{ f.inicio }} a {% if forloop.last %}{{ f.fim }}{% else %}menos de {{ f.fim }}{% endif %}</span></th><td class="numero">{{ f.quantidade }}</td><td class="numero">{% if f.percentual is None %}–{% else %}{{ f.percentual_formatado }}%{% endif %}</td></tr>
-          {% endfor %}
-        </tbody>
-      </table>
-      <p class="nota">Pela {{ indicadores.referencia }}.</p>
     </section>
 
     <section class="cartao" aria-labelledby="titulo-recuperacao">
@@ -102,4 +96,10 @@
     </table>
   </div>
   <p class="nota">Limite de faltas: 25% das {{ indicadores.aulas.previstas }} aulas previstas no diário (Art. 77). A regra de aprovação usa a frequência do ano em todos os componentes (Art. 88); aqui está só este diário. Faltas justificadas não aparecem no boletim. A posição usa ranking denso (empates na mesma posição) e é só para professores e coordenação.</p>
+
+  <h3 class="subtitulo" id="ranking">Ranking da turma</h3>
+  <div class="cartao">
+    {% include "parciais/graficos/barras.html" with g=graficos.ranking posicao=True %}
+    <p class="nota">Pela {{ indicadores.referencia }}, com ranking denso (empates na mesma posição). Ficam de fora os cancelados e os marcados “fora de rankings e comparações” (Art. 72). Clique no nome para ver o painel do estudante.</p>
+  </div>
 </section>

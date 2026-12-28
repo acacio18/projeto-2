@@ -383,8 +383,11 @@ def test_listas_de_cadastro_com_filtro_e_edicao_so_no_que_gerencia(client, cenar
 
 def test_painel_resume_os_diarios(client, cenario, gabarito_exemplo):
     _entrar(client, cenario["professor"])
-    resumo = client.get(reverse("painel")).context["resumo_diarios"]
-    assert resumo == {"total": 1, "com_notas": 0, "aguardando": 0, "sem_turma": 1}
+    contexto = client.get(reverse("painel")).context
+    assert [c["diario"] for c in contexto["cartoes"]] == [cenario["diario"]]
+    assert not contexto["cartoes"][0]["tem_notas"]
+    assert contexto["turmas"] is None  # professor não coordena curso
+    assert contexto["administracao"] is None
 
 
 def test_comando_de_demonstracao_carrega_duas_versoes(capsys):

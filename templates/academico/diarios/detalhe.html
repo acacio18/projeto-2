@@ -10,6 +10,7 @@
   </div>
   <div class="acoes acoes--compactas">
     {% if pode_cuidar %}<a class="botao" href="{% url 'importacoes:enviar' %}">{% icone "upload" %}<span>Enviar boletim</span></a>{% endif %}
+    <a class="botao botao--secundario" href="{% url 'paineis:historico' diario.pk %}">{% icone "history" %}<span>Histórico</span></a>
     {% if pode_editar %}<a class="botao botao--secundario" href="{% url 'diarios:editar' diario.pk %}">{% icone "pencil" %}<span>Editar diário</span></a>{% endif %}
   </div>
 </div>
@@ -19,7 +20,7 @@
     <h2 class="cartao__titulo" id="titulo-dados">{% icone "book-open" %}Dados do diário</h2>
     <dl class="detalhes">
       <dt>Curso</dt><dd>{{ diario.curso.nome }}</dd>
-      <dt>Turma</dt><dd>{% if diario.turma %}{{ diario.turma.identificador }} ({{ diario.turma.ano_letivo }}){% else %}<span class="etiqueta etiqueta--neutra">sem turma</span> {% if pode_editar %}<a href="{% url 'diarios:editar' diario.pk %}">vincular</a>{% endif %}{% endif %}</dd>
+      <dt>Turma</dt><dd>{% if diario.turma %}<a href="{% url 'paineis:turma' diario.turma.pk %}">{{ diario.turma.identificador }} ({{ diario.turma.ano_letivo }})</a>{% else %}<span class="etiqueta etiqueta--neutra">sem turma</span> {% if pode_editar %}<a href="{% url 'diarios:editar' diario.pk %}">vincular</a>{% endif %}{% endif %}</dd>
       <dt>Professor</dt><dd>{% if diario.professor %}{{ diario.professor.nome }}{% else %}<span class="etiqueta etiqueta--neutra">sem professor</span>{% endif %}</dd>
       <dt>Carga horária</dt><dd class="numero">{% if diario.carga_horaria_horas %}{{ diario.carga_horaria_horas }} h{% else %}—{% endif %}{% if diario.aulas_previstas %} · {{ diario.aulas_previstas }} aulas previstas{% endif %}</dd>
     </dl>

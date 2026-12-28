@@ -1,51 +1,150 @@
 {% extends "base.html" %}
-{% load interface %}
+{% load interface static %}
+{% block scripts %}{% if em_andamento %}<script src="{% static 'js/acompanhar.js' %}" defer></script>{% endif %}{% endblock %}
 {% block titulo %}Painel{% endblock %}
 {% block conteudo %}
 <div class="cabecalho-pagina">
   <div>
     <h1>Olá, {{ user.get_short_name }}</h1>
-    <p>Você entrou como <strong>{{ user.get_perfil_display }}</strong>.</p>
+    <p>Você entrou como <strong>{{ user.get_perfil_display }}</strong>.{% if atualizado_em %} <span class="carimbo">Notas confirmadas até {{ atualizado_em|date:"d/m/Y \à\s H:i" }}.</span>{% endif %}</p>
+  </div>
+  <div class="acoes acoes--compactas">
+    <a class="botao" href="{% url 'importacoes:enviar' %}">{% icone "upload" %}<span>Enviar boletins</span></a>
   </div>
 </div>
 
-<section class="bloco" aria-labelledby="titulo-diarios">
-  <div class="cabecalho-pagina cabecalho-pagina--secao">
-    <h2 id="titulo-diarios">{% if user.eh_professor %}Seus diários{% else %}Diários{% endif %}</h2>
-    <a class="botao" href="{% url 'importacoes:enviar' %}">{% icone "upload" %}<span>Enviar boletins</span></a>
+{% if anos|length > 1 %}
+<form method="get" class="filtros filtros--compactos" aria-label="Escolher o ano letivo">
+  <div class="campo">
+    <label class="campo__rotulo" for="filtro-ano">Ano letivo</label>
+    <select id="filtro-ano" name="ano">{% for a in anos %}<option value="{{ a }}"{% if a == ano %} selected{% endif %}>{{ a }}</option>{% endfor %}</select>
   </div>
-  <div class="grade-cartoes grade-cartoes--indicadores">
-    <a class="cartao cartao--link indicador" href="{% url 'diarios:lista' %}"><span class="indicador__valor numero">{{ resumo_diarios.total }}</span><span class="indicador__rotulo">diário{{ resumo_diarios.total|pluralize }}</span></a>
-    <a class="cartao cartao--link indicador" href="{% url 'diarios:lista' %}?situacao=com_notas"><span class="indicador__valor numero">{{ resumo_diarios.com_notas }}</span><span class="indicador__rotulo">com notas vigentes</span></a>
-    <a class="cartao cartao--link indicador" href="{% url 'diarios:lista' %}?situacao=aguardando"><span class="indicador__valor numero">{{ resumo_diarios.aguardando }}</span><span class="indicador__rotulo">aguardando confirmação</span></a>
-    <a class="cartao cartao--link indicador" href="{% url 'diarios:lista' %}?situacao=sem_turma"><span class="indicador__valor numero">{{ resumo_diarios.sem_turma }}</span><span class="indicador__rotulo">sem turma vinculada</span></a>
+  <div class="campo">
+    <button type="submit" class="botao botao--secundario">{% icone "search" %}<span>Mostrar</span></button>
   </div>
-</section>
+</form>
+{% endif %}
 
-{% if resumo_usuarios %}
-<section class="bloco" aria-labelledby="titulo-usuarios">
-  <h2 id="titulo-usuarios">Usuários</h2>
-  <div class="grade-cartoes grade-cartoes--indicadores">
-    <div class="cartao indicador"><span class="indicador__valor numero">{{ resumo_usuarios.ativos }}</span><span class="indicador__rotulo">usuários ativos</span></div>
-    <div class="cartao indicador"><span class="indicador__valor numero">{{ resumo_usuarios.professores }}</span><span class="indicador__rotulo">professores</span></div>
-    <div class="cartao indicador"><span class="indicador__valor numero">{{ resumo_usuarios.coordenadores }}</span><span class="indicador__rotulo">coordenadores</span></div>
-    <div class="cartao indicador"><span class="indicador__valor numero">{{ resumo_usuarios.convites }}</span><span class="indicador__rotulo">convites pendentes</span></div>
-  </div>
-  <div class="acoes acoes--compactas">
-    <a class="botao" href="{% url 'usuarios:novo' %}">{% icone "user-plus" %}<span>Novo usuário</span></a>
-    <a class="botao botao--secundario" href="{% url 'usuarios:lista' %}">{% icone "users" %}<span>Ver usuários</span></a>
-  </div>
+{% if em_andamento %}
+<div class="alerta alerta--info" role="status" data-acompanhar="{% url 'paineis:em_andamento' %}">
+  <span class="carregando carregando--pequeno" aria-hidden="true"></span>
+  <p>{{ em_andamento }} boletim{{ em_andamento|pluralize:"ns" }} sendo lido{{ em_andamento|pluralize }}. Esta página se atualiza sozinha quando a leitura terminar.</p>
+</div>
+{% endif %}
+
+{% if alertas or cartoes or user.eh_professor %}
+<section class="bloco" aria-labelledby="titulo-atencao">
+  <h2 id="titulo-atencao">O que pede atenção</h2>
+  {% if alertas %}
+  <ul class="lista-atencao" role="list">
+    {% for a in alertas %}
+    <li class="lista-atencao__item"><span class="etiqueta etiqueta--{{ a.estilo }}">{% icone a.icone %}{{ a.rotulo }}</span><span class="lista-atencao__texto">{{ a.texto }}</span><a href="{{ a.href }}">{{ a.acao }}</a></li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="nota">Nada pendente nos seus diários de {{ ano }}.</p>
+  {% endif %}
 </section>
 {% endif %}
 
-<section class="cartao" aria-labelledby="titulo-proximos">
-  <h2 class="cartao__titulo" id="titulo-proximos">{% icone "info" %}O que vem a seguir</h2>
-  {% if user.eh_professor %}
-  <p>Envie o PDF do boletim de cada diário em “Enviar boletins”. Em breve: estatísticas, alunos que precisam de atenção e a evolução da turma.</p>
-  {% elif user.eh_coordenador %}
-  <p>Em breve você vai poder acompanhar os diários das turmas do seu curso, comparar turmas e bimestres e ver os alertas para o Conselho de Classe.</p>
+{% if cartoes or user.eh_professor %}
+<section class="bloco" aria-labelledby="titulo-diarios">
+  <div class="cabecalho-pagina cabecalho-pagina--secao">
+    <h2 id="titulo-diarios">Seus diários em {{ ano }}</h2>
+    <a class="botao botao--secundario" href="{% url 'diarios:lista' %}?ano={{ ano }}">{% icone "book-open" %}<span>Todos os diários</span></a>
+  </div>
+  {% if cartoes %}
+  <ul class="grade-cartoes" role="list">
+    {% for c in cartoes %}
+    <li class="cartao cartao-diario">
+      <h3 class="cartao-diario__titulo"><a href="{% url 'diarios:detalhe' c.diario.pk %}{% if c.tem_notas %}?aba=indicadores#abas{% endif %}">{{ c.diario.disciplina.nome }}</a></h3>
+      <p class="nota">Diário {{ c.diario.codigo }}{% if c.diario.turma %} · turma {{ c.diario.turma.identificador }}{% endif %}</p>
+      {% if c.tem_notas %}
+      <dl class="cartao-diario__numeros">
+        <div><dt>{% if c.completo %}Média (MD){% else %}Média até o {{ c.corte }}º bim.{% endif %}</dt><dd class="numero">{{ c.media }}</dd></div>
+        <div><dt>Em risco alto ou crítico</dt><dd class="numero">{{ c.em_risco }}</dd></div>
+      </dl>
+      {% if c.alertas %}<p><span class="etiqueta etiqueta--aviso">{% icone "triangle-alert" %}Alerta do Art. 64</span></p>{% endif %}
+      {% else %}
+      <p><span class="etiqueta etiqueta--neutra">{% icone "file-text" %}sem notas confirmadas</span></p>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
   {% else %}
-  <p>Cadastre os professores e coordenadores (cada um recebe um convite por e-mail) e, em Cadastros, os cursos e seus coordenadores. Os painéis de turmas e as estatísticas chegam nas próximas etapas.</p>
+  <p class="nota">Você não é o professor responsável por nenhum diário em {{ ano }}. Os diários aparecem aqui quando o boletim de cada um é enviado em “Enviar boletins”.</p>
   {% endif %}
 </section>
+{% endif %}
+
+{% if turmas is not None %}
+<section class="bloco" aria-labelledby="titulo-turmas">
+  <div class="cabecalho-pagina cabecalho-pagina--secao">
+    <h2 id="titulo-turmas">Turmas {% if user.eh_admin %}de todos os cursos{% else %}dos cursos que você coordena{% endif %} em {{ ano }}</h2>
+    <a class="botao botao--secundario" href="{% url 'diarios:comparar' %}">{% icone "layout-dashboard" %}<span>Comparar diários</span></a>
+  </div>
+  {% if turmas %}
+  <div class="tabela-rolavel">
+    <table class="tabela tabela--cartoes">
+      <caption class="so-leitor">Turmas, disciplinas com notas, alertas do Art. 64 e estudantes em risco</caption>
+      <thead><tr><th scope="col">Turma</th><th scope="col">Curso</th><th scope="col" class="numero">Disciplinas com notas</th><th scope="col" class="numero">Com alerta do Art. 64</th><th scope="col" class="numero">Estudantes em risco alto ou crítico</th></tr></thead>
+      <tbody>
+        {% for t in turmas %}
+        <tr>
+          <td class="tabela__principal"><a href="{% url 'paineis:turma' t.turma.pk %}">{{ t.turma.identificador }}</a> <span class="nota">{{ t.turma.serie }}º ano</span></td>
+          <td data-rotulo="Curso">{{ t.turma.curso.nome }}</td>
+          <td class="numero" data-rotulo="Disciplinas com notas">{{ t.com_notas }} de {{ t.disciplinas }}</td>
+          <td class="numero" data-rotulo="Com alerta do Art. 64">{% if t.com_alerta %}<span class="etiqueta etiqueta--aviso">{% icone "triangle-alert" %}{{ t.com_alerta }}</span>{% else %}0{% endif %}</td>
+          <td class="numero" data-rotulo="Estudantes em risco alto ou crítico">{{ t.em_risco }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="nota">Nenhuma turma cadastrada em {{ ano }}.</p>
+  {% endif %}
+</section>
+{% endif %}
+
+{% if administracao %}{% with adm=administracao %}
+<section class="bloco" aria-labelledby="titulo-administracao">
+  <h2 id="titulo-administracao">Uso e funcionamento do sistema</h2>
+  <div class="grade-indicadores">
+    <section class="cartao" aria-labelledby="titulo-usuarios">
+      <h3 class="cartao__titulo" id="titulo-usuarios">{% icone "users" %}Usuários</h3>
+      <dl class="detalhes">
+        <dt>Ativos</dt><dd class="numero">{{ adm.usuarios.ativos }}</dd>
+        <dt>Professores</dt><dd class="numero">{{ adm.usuarios.professores }}</dd>
+        <dt>Coordenadores</dt><dd class="numero">{{ adm.usuarios.coordenadores }}</dd>
+        <dt>Convites sem senha definida</dt><dd class="numero">{{ adm.usuarios.convites }}</dd>
+        <dt>Entraram nos últimos {{ adm.dias }} dias</dt><dd class="numero">{{ adm.acessos }}</dd>
+      </dl>
+      <div class="acoes acoes--compactas">
+        <a class="botao" href="{% url 'usuarios:novo' %}">{% icone "user-plus" %}<span>Novo usuário</span></a>
+        <a class="botao botao--secundario" href="{% url 'usuarios:lista' %}">{% icone "users" %}<span>Ver usuários</span></a>
+      </div>
+    </section>
+    <section class="cartao" aria-labelledby="titulo-importacoes">
+      <h3 class="cartao__titulo" id="titulo-importacoes">{% icone "file-text" %}Boletins nos últimos {{ adm.dias }} dias</h3>
+      <dl class="detalhes">
+        <dt>Enviados</dt><dd class="numero">{{ adm.importacoes.total }}</dd>
+        <dt>Confirmados</dt><dd class="numero">{{ adm.importacoes.confirmadas }}</dd>
+        <dt>Leituras que falharam</dt><dd class="numero">{{ adm.importacoes.falhas }}</dd>
+        <dt>Aguardando confirmação (todos)</dt><dd class="numero">{{ adm.importacoes.aguardando }}</dd>
+        <dt>Na fila agora</dt><dd class="numero">{{ adm.importacoes.na_fila }}</dd>
+      </dl>
+      <p><a href="{% url 'importacoes:lista' %}">Ver os envios</a></p>
+    </section>
+    <section class="cartao" aria-labelledby="titulo-saude">
+      <h3 class="cartao__titulo" id="titulo-saude">{% icone "circle-check" %}Saúde</h3>
+      <ul class="lista-contagem">
+        {% for v in adm.saude %}<li>{{ v.nome }}{% if v.ok %}<span class="etiqueta etiqueta--sucesso">{% icone "circle-check" %}funcionando</span>{% else %}<span class="etiqueta etiqueta--erro">{% icone "circle-alert" %}com problema</span>{% endif %}</li>{% endfor %}
+        <li>Tarefas esperando na fila<span class="numero forte">{{ adm.fila.pendentes }}</span></li>
+        <li>Tarefas com erro ({{ adm.dias }} dias)<span class="numero forte">{{ adm.fila.falhas }}</span></li>
+      </ul>
+    </section>
+  </div>
+</section>
+{% endwith %}{% endif %}
 {% endblock %}
