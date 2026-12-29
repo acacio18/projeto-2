@@ -67,13 +67,15 @@ Imagens em `docs/evidencias/E8-telas/`. As telas foram revisadas nos temas claro
 ## Verificações executadas
 | Verificação | Resultado |
 |---|---|
-| pytest (todos, em grupos simultâneos) | **913 testes** passaram, 4 pulados (as rotinas de capturas); cobertura 100% (linhas e desvios) |
+| pytest | **1002 testes** passaram, 4 pulados (as rotinas de capturas); cobertura 100% (linhas e desvios). Localmente, 913 rodaram antes do commit; os 89 de `tests/apoio` ficaram fora da divisão em grupos por engano e rodaram depois |
 | ruff, formatação, bandit | OK |
 | pip-audit | Nenhuma vulnerabilidade nova (1 exceção antiga e justificada, do Pillow) |
 | `spectacular --validate --fail-on-warn` | Contrato válido, sem avisos |
 | `makemigrations --check` | Nenhuma mudança pendente |
 | `collectstatic` com a configuração do Render | OK |
 | `check --deploy` | Só o aviso do HSTS, previsto para a E9 e a E10 |
+| CI | Commit `3f58561`, [run 52545023495](https://github.com/acacio18/projeto-2/actions/runs/52545023495): success, 1002 testes, cobertura 100% numa execução só |
+| Servidor de testes (Render) | Deploy do mesmo commit no ar; `/healthz` 200, `/api/` pede login (302), `/api/v1/eu/` e o OpenAPI sem credencial respondem 401. O uso com token não foi conferido lá |
 
 ## Não verificado
 - **Integração com um sistema real de terceiros:** só foram usados o curl, o navegador e os testes.
