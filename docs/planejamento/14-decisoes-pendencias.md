@@ -86,7 +86,7 @@ O usuário pediu que estas quatro pendências fossem resolvidas com base nas inf
 
   O plano previa Chart.js; a troca não muda nenhum requisito.
 - **Sem HTMX:** os filtros são formulários GET com botão. Enviar sozinho ao trocar a opção foi descartado, porque fere a WCAG 3.2.2: no Windows, as setas do teclado num `<select>` fechado disparam a troca a cada opção. A atualização automática quando um boletim termina de ser lido usa o `acompanhar.js` que já existia.
-- **Faixas de desempenho em barra segmentada, e não em rosca:** a skill UI/UX Pro Max (domínio de gráficos) desaconselha pizza e rosca por acessibilidade.
+- **Faixas de desempenho em barra segmentada, e não em rosca:** a skill UI/UX Pro Max (domínio de gráficos) desaconselha pizza e rosca por acessibilidade. **Mantida pelo usuário em 29/12/2026** ("deixa como está").
 - **Cores dos gráficos:** séries e faixas foram validadas pela regra da skill de visualização (luminosidade, croma, distância para daltonismo de protanopia e deuteranopia, contraste) nos dois temas, em `tests/paineis/test_paleta_graficos.py`.
 - **Posição relativa do estudante:** só "à frente de X% da turma", sem nomes dos colegas e sem o número do ranking denso.
 - **Parâmetros numa consulta só:** `parametros.carregar` passou a buscar todas as chaves de uma vez. Os painéis montam os parâmetros de cada diário, e o banco do servidor de testes (Neon, São Paulo) fica longe do Render (Virgínia).
@@ -100,6 +100,16 @@ O usuário pediu que estas quatro pendências fossem resolvidas com base nas inf
 - **Art. 72:** o arquivo diz quantos estudantes estão fora das comparações, sem identificar quem são, porque ele pode circular fora do sistema.
 - **CSV com `;` e vírgula decimal:** é o que o Excel em português espera. O cabeçalho é fixo.
 - **Versões:** no diário, exporta a versão vigente ou outra já confirmada. Notas ainda não confirmadas não viram relatório.
+
+## Decisões da E8 (29/12/2026)
+
+- **PRC-11 e DIV-08, o "Desenvolvedor" do ID 12:** é um cliente da API, não um perfil. O administrador cria a integração, que age **em nome de um usuário**: vale o escopo dele, limitado pelas permissões escolhidas. A coordenação do projeto ainda pode confirmar.
+- **Sem renovação de token:** validade de 30 dias a 1 ano (padrão: 90 dias). Para trocar, cria-se outra integração e revoga-se a antiga.
+- **A API não confirma nem descarta notas:** a conferência do boletim é do professor, na tela.
+- **A API não exclui cadastros nem entrega fotos.**
+- **Limite de requisições:** 120 por minuto, e 20 para envio de boletins e relatórios, por integração ou pessoa. O contador fica na memória do processo, porque hoje há um só processo web.
+- **Leitura não vai para a auditoria:** só o que grava, gera ou baixa. A E9 decide se as consultas também entram.
+- **Art. 72:** como nos relatórios, a API diz quantos estudantes estão fora das comparações, sem dizer quais.
 
 ## Carômetro e fotos dos estudantes (17/12/2026)
 

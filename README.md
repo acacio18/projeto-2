@@ -42,7 +42,9 @@ Em desenvolvimento. Etapas concluídas:
 
 - **E7, relatórios e exportações:** o botão **Exportar** no diário, na turma e no estudante gera o relatório em **PDF**, **Excel**, **CSV** ou **JSON**, com os mesmos números da tela. Cada um só exporta o que pode ver, e cada arquivo gerado fica na auditoria.
 
-Próxima: E8 (API e documentação).
+- **E8, API:** outros sistemas podem consultar cadastros, notas, indicadores e riscos, enviar boletins e gerar relatórios em `/api/v1/`. O administrador cria o acesso em **Cadastros → Integrações**, com um token que age em nome de uma pessoa e pode ser revogado na hora. A documentação interativa fica em `/api/`.
+
+Próxima: E9 (segurança e auditoria).
 
 ## Documentação
 
@@ -53,6 +55,7 @@ Próxima: E8 (API e documentação).
 - [Modelo de dados](docs/design/modelo-de-dados.md) (diagrama e garantias do banco)
 - [Fórmulas, regras e indicadores](docs/design/formulas-e-indicadores.md) (como cada número é calculado)
 - [Formatos de exportação](docs/design/formatos-de-exportacao.md) (o que há em cada arquivo)
+- [Guia da API](docs/design/api.md) (para quem vai ligar outro sistema)
 - [Evidências por etapa](docs/evidencias/)
 
 ## Stack prevista

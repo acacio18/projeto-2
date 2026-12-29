@@ -8,6 +8,8 @@
 Django>=5.2,<5.3
 djangorestframework
 drf-spectacular
+# Arquivos do Swagger UI servidos pelo próprio sistema (sem CDN de terceiros)
+drf-spectacular-sidecar
 django-environ
 waitress
 # Arquivos estáticos servidos pelo próprio Django no servidor do Render (config/settings/render.py)

@@ -21,6 +21,10 @@ def registrar(
     """
     if usuario is not None and not getattr(usuario, "is_authenticated", False):
         usuario = None
+    # Ação feita por uma integração (E8): o usuário é aquele em nome de quem ela age; o evento diz qual foi.
+    cliente = getattr(request, "cliente_api", None)
+    if cliente is not None:
+        detalhes["cliente_api"] = {"id": cliente.pk, "nome": cliente.nome}
     if objeto is not None:
         objeto_tipo, objeto_id = objeto._meta.label, objeto.pk
     return EventoAuditoria.objects.create(

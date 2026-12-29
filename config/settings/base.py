@@ -38,6 +38,9 @@ INSTALLED_APPS = [
     "apps.ops",
     "axes",
     "django_q",
+    "rest_framework",
+    "drf_spectacular",
+    "drf_spectacular_sidecar",  # arquivos do Swagger UI, sem CDN de terceiros
 ]
 
 MIDDLEWARE = [
@@ -203,6 +206,42 @@ IMPORTACAO_OCR_DPI = env.int("IMPORTACAO_OCR_DPI", default=300)
 RELATORIOS_LINHAS_NA_HORA = env.int("RELATORIOS_LINHAS_NA_HORA", default=400)
 # O arquivo gerado na fila tem dados de estudantes: é apagado depois deste prazo.
 RELATORIOS_VALIDADE_HORAS = env.int("RELATORIOS_VALIDADE_HORAS", default=24)
+
+# --- API REST (E8: IDs 12, 28 e 29) -------------------------------------------------------------
+# Requisições por minuto de cada credencial (ou de cada pessoa, pelo navegador). "pesado": envio de
+# boletins e geração de relatórios. O contador fica na memória do processo do site.
+API_LIMITES = {
+    "geral": env.int("API_LIMITE_POR_MINUTO", default=120),
+    "pesado": env.int("API_LIMITE_PESADO_POR_MINUTO", default=20),
+}
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "apps.api.autenticacao.TokenDeCliente",
+        "rest_framework.authentication.SessionAuthentication",  # navegador, com CSRF
+    ],
+    "DEFAULT_PERMISSION_CLASSES": [
+        "rest_framework.permissions.IsAuthenticated",
+        "apps.api.permissoes.PermissaoDoCliente",
+    ],
+    "DEFAULT_THROTTLE_CLASSES": ["apps.api.limites.LimiteGeral"],
+    "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
+    "DEFAULT_PARSER_CLASSES": ["rest_framework.parsers.JSONParser"],
+    "DEFAULT_PAGINATION_CLASS": "apps.api.paginacao.Paginacao",
+    "DEFAULT_SCHEMA_CLASS": "apps.api.documentacao.EsquemaDaApi",
+    "DEFAULT_CONTENT_NEGOTIATION_CLASS": "apps.api.negociacao.SempreJson",
+    "EXCEPTION_HANDLER": "apps.api.erros.tratar",
+}
+SPECTACULAR_SETTINGS = {
+    "TITLE": "API do SUAP V2",
+    "VERSION": "1.0.0",
+    "OAS_VERSION": "3.1.0",
+    "SCHEMA_PATH_PREFIX": "/api/v1/",
+    "SERVE_INCLUDE_SCHEMA": False,
+    "COMPONENT_SPLIT_REQUEST": True,  # arquivo no envio e texto na resposta são esquemas diferentes
+    "SORT_OPERATIONS": False,
+    "PREPROCESSING_HOOKS": ["apps.api.documentacao.so_a_api"],
+    "POSTPROCESSING_HOOKS": ["apps.api.documentacao.completar"],
+}
 
 # Fila de tarefas (Django-Q2 com o próprio PostgreSQL como fila; sem Redis). Em desenvolvimento, o
 # scripts\dev.ps1 sobe o "qcluster" junto com o servidor. Uma leitura com OCR leva cerca de 20 s.

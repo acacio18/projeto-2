@@ -599,8 +599,8 @@ table {
   border-color: var(--cor-marca);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--cor-marca) 35%, transparent);
 }
-.campo--erro input,
-.campo--erro select {
+.campo.campo--erro input,
+.campo.campo--erro select {
   border-color: var(--cor-erro);
 }
 .campo__erro {
@@ -1978,4 +1978,141 @@ ul.grade-cartoes {
 }
 .cabecalho-estudante__acoes {
   margin-left: auto;
+}
+
+/* ---------- E8: integrações e documentação da API ---------- */
+.campo--opcoes {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.opcao {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  min-height: 44px;
+  cursor: pointer;
+}
+.opcao input {
+  flex: none;
+}
+.campo--opcoes legend {
+  padding: 0;
+}
+.campo input.campo__entrada--codigo {
+  font-family: ui-monospace, Consolas, "Courier New", monospace;
+  text-overflow: ellipsis;
+}
+.lista-permissoes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--texto-14);
+}
+.lista-permissoes li + li {
+  margin-top: var(--espaco-1);
+}
+.nota--junto {
+  margin-top: var(--espaco-1);
+}
+.documentacao-api {
+  margin-top: var(--espaco-5);
+}
+/* Swagger UI: as cores de fábrica não têm contraste (métodos em branco sobre azul e verde claros).
+   O id vence as regras da folha dele, que vem depois desta. */
+#documentacao-api .swagger-ui {
+  background: none;
+}
+#documentacao-api .swagger-ui .wrapper {
+  padding: 0;
+}
+#documentacao-api .swagger-ui *:not(code, pre, code *, pre *, textarea, .opblock-summary-path, .opblock-summary-path *) {
+  font-family: var(--fonte);
+}
+#documentacao-api .swagger-ui .renderedMarkdown p {
+  margin-left: 0;
+  margin-right: 0;
+}
+#documentacao-api .swagger-ui .info .title {
+  font-size: var(--texto-20);
+}
+#documentacao-api .swagger-ui :is(.info, .scheme-container) {
+  margin: 0 0 var(--espaco-5);
+}
+#documentacao-api .swagger-ui .scheme-container {
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-grande);
+  box-shadow: none;
+  padding: var(--espaco-3) var(--espaco-4);
+}
+#documentacao-api .swagger-ui :is(.copy-to-clipboard, .download-contents),
+#documentacao-api .swagger-ui .opblock-summary-method,
+#documentacao-api .swagger-ui .info .title small {
+  background: #334155;
+  color: #ffffff;
+  text-shadow: none;
+}
+#documentacao-api .swagger-ui .opblock-get .opblock-summary-method {
+  background: #1d4ed8;
+}
+#documentacao-api .swagger-ui .opblock-post .opblock-summary-method {
+  background: #046d20;
+}
+#documentacao-api .swagger-ui .opblock-patch .opblock-summary-method {
+  background: #92400e;
+}
+#documentacao-api .swagger-ui .opblock {
+  background: var(--cor-superficie);
+  border-color: var(--cor-borda);
+  box-shadow: none;
+}
+#documentacao-api .swagger-ui .opblock .opblock-summary {
+  border-color: var(--cor-borda);
+}
+#documentacao-api .swagger-ui .opblock .opblock-section-header {
+  background: var(--cor-superficie-alternativa);
+  box-shadow: none;
+}
+#documentacao-api .swagger-ui :is(.opblock-tag, .opblock-summary-path, .opblock-summary-description, .title, p, li, label, td, th, h4, h5, .parameter__name, .parameter__type, .response-col_status, .response-col_links, .tab li, .model, .model-title, .prop-type, .prop-format, .json-schema-2020-12__title, .markdown) {
+  color: var(--cor-texto);
+}
+#documentacao-api .swagger-ui :is(a, .info a, .url) {
+  color: var(--cor-link);
+}
+#documentacao-api .swagger-ui :is(.required, .parameter__name.required::after, .errors p) {
+  color: var(--cor-erro);
+}
+#documentacao-api .swagger-ui :is(.parameter__in, .opblock-tag small, .renderedMarkdown code) {
+  color: var(--cor-texto-secundario);
+}
+#documentacao-api .swagger-ui .renderedMarkdown code {
+  background: var(--cor-superficie-alternativa);
+}
+#documentacao-api .swagger-ui .btn {
+  background: var(--cor-superficie);
+  border-color: var(--cor-borda-campo);
+  box-shadow: none;
+  color: var(--cor-texto);
+}
+#documentacao-api .swagger-ui .btn.execute {
+  background: var(--cor-primaria);
+  border-color: var(--cor-primaria);
+  color: var(--cor-sobre-primaria);
+}
+#documentacao-api .swagger-ui .btn.authorize {
+  margin: 0;
+  padding-right: var(--espaco-3);
+}
+#documentacao-api .swagger-ui .btn.authorize svg {
+  fill: currentColor;
+}
+#documentacao-api .swagger-ui :is(input, select, textarea) {
+  background-color: var(--cor-superficie);
+  border-color: var(--cor-borda-campo);
+  color: var(--cor-texto);
+}
+#documentacao-api .swagger-ui :is(button, input, select, textarea, a):focus-visible {
+  outline: 3px solid var(--cor-link);
+  outline-offset: 2px;
 }

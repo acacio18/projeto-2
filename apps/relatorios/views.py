@@ -15,7 +15,7 @@ from apps.relatorios import servicos
 from apps.relatorios.models import Formato, StatusRelatorio, Tipo
 
 
-def _resposta(arquivo: servicos.Arquivo) -> HttpResponse:
+def resposta_com_arquivo(arquivo: servicos.Arquivo) -> HttpResponse:
     resposta = HttpResponse(arquivo.conteudo, content_type=arquivo.tipo_mime)
     resposta["Content-Disposition"] = content_disposition_header(as_attachment=True, filename=arquivo.nome)
     resposta["Cache-Control"] = "private, no-store"  # dados pessoais: nada fica no cache do navegador
@@ -42,7 +42,7 @@ def _exportar(request, tipo, **busca):
         formato = Formato(formato)
         if servicos.vai_para_a_fila(request.user, alvo, formato):
             return redirect("relatorios:pedido", pk=servicos.pedir(request.user, alvo, formato).pk)
-        return _resposta(servicos.gerar(request.user, alvo, formato, request=request))
+        return resposta_com_arquivo(servicos.gerar(request.user, alvo, formato, request=request))
     voltar, titulo = _pagina_do_alvo(alvo)
     contexto = {
         "alvo": alvo,
@@ -104,4 +104,4 @@ def situacao(request, pk):
 @login_required
 @require_GET
 def baixar(request, pk):
-    return _resposta(servicos.baixar(_pedido(request, pk), request=request))
+    return resposta_com_arquivo(servicos.baixar(_pedido(request, pk), request=request))

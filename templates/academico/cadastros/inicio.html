@@ -24,6 +24,14 @@
     <span class="indicador__valor numero">{{ total_disciplinas }}</span>
     <span class="indicador__rotulo">disciplina{{ total_disciplinas|pluralize }}</span>
   </a>
+  {% if user.eh_admin %}
+  <a class="cartao cartao--link indicador" href="{% url 'integracoes:lista' %}">
+    <span class="cartao__titulo">{% icone "plug" %}Integrações</span>
+    <span class="indicador__valor numero">{{ total_integracoes }}</span>
+    <span class="indicador__rotulo">com acesso à API agora</span>
+  </a>
+  {% endif %}
 </div>
 <p class="nota">Cursos, disciplinas e diários também são criados automaticamente quando um boletim do SUAP é importado, pelos códigos do SUAP e sem duplicar. A turma não vem no boletim e é vinculada aqui.</p>
+<p class="nota">Vai ligar outro sistema ao SUAP V2? Veja a <a href="{% url 'api:documentacao' %}">documentação da API</a>.</p>
 {% endblock %}

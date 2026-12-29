@@ -20,6 +20,7 @@ erDiagram
     MatriculaDiario ||--o{ ResultadoAluno : "em cada versão"
     ResultadoAluno ||--|{ RegistroBimestral : "4 etapas"
     Usuario |o--o{ EventoAuditoria : "fez"
+    Usuario ||--o{ ClienteApi : "empresta o escopo a"
 
     Usuario { string email UK "institucional, minúsculas"
               string perfil "PROFESSOR | COORDENADOR | ADMIN" }
@@ -57,6 +58,12 @@ erDiagram
     EventoAuditoria { datetime momento
                       string tipo
                       json detalhes "antes e depois" }
+    ClienteApi { string nome "único entre os não revogados"
+                 json permissoes
+                 string identificador UK "parte pública do token"
+                 string resumo "SHA-256 do segredo"
+                 datetime expira_em
+                 datetime revogado_em }
 ```
 
 ## Regras que o banco garante

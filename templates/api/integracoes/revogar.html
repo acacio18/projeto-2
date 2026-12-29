@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load interface %}
+{% block titulo %}Revogar {{ cliente.nome }}{% endblock %}
+{% block conteudo %}
+<a class="voltar" href="{% url 'integracoes:lista' %}">{% icone "arrow-left" %}Integrações</a>
+<div class="cartao cartao--estreito">
+  <h1>Revogar o acesso de {{ cliente.nome }}?</h1>
+  <p>O token para de funcionar na hora e não volta a valer. Para liberar o sistema de novo, crie outra integração. Nada do que ele enviou é apagado.</p>
+  <form method="post" data-envio-unico>
+    {% csrf_token %}
+    <div class="acoes">
+      <button type="submit" class="botao botao--perigo" data-texto-enviando="Revogando…">
+        <span class="botao__carregando" aria-hidden="true"></span>{% icone "x" %}<span data-rotulo>Sim, revogar</span>
+      </button>
+      <a class="botao botao--secundario" href="{% url 'integracoes:lista' %}">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

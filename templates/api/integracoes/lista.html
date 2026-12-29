@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% load interface %}
+{% block titulo %}Integrações{% endblock %}
+{% block conteudo %}
+<a class="voltar" href="{% url 'cadastros:inicio' %}">{% icone "arrow-left" %}Cadastros</a>
+<div class="cabecalho-pagina">
+  <div>
+    <h1>Integrações</h1>
+    <p>Outros sistemas que consultam ou enviam dados ao SUAP V2 pela API.</p>
+  </div>
+  <div class="acoes acoes--compactas">
+    <a class="botao" href="{% url 'integracoes:nova' %}">{% icone "plus" %}<span>Nova integração</span></a>
+    <a class="botao botao--secundario" href="{% url 'api:documentacao' %}">{% icone "code" %}<span>Documentação da API</span></a>
+  </div>
+</div>
+
+<div class="tabela-rolavel">
+  <table class="tabela tabela--cartoes">
+    <caption>{{ clientes|length }} integraç{{ clientes|length|pluralize:"ão,ões" }}</caption>
+    <thead>
+      <tr>
+        <th scope="col">Sistema</th>
+        <th scope="col">Age em nome de</th>
+        <th scope="col">Pode</th>
+        <th scope="col">Situação</th>
+        <th scope="col">Último uso</th>
+        <th scope="col"><span class="so-leitor">Ações</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for cliente in clientes %}
+      <tr>
+        <td class="tabela__principal">{{ cliente.nome }}</td>
+        <td data-rotulo="Age em nome de">{{ cliente.usuario.nome }}</td>
+        <td data-rotulo="Pode">
+          <ul class="lista-permissoes">{% for rotulo in cliente.rotulos_das_permissoes %}<li>{{ rotulo }}</li>{% endfor %}</ul>
+        </td>
+        <td data-rotulo="Situação">
+          <div>
+          {% if cliente.situacao == "ativo" %}<span class="etiqueta etiqueta--sucesso">{% icone "circle-check" %}Ativa</span>
+          <p class="nota nota--junto">até {{ cliente.expira_em|date:"d/m/Y" }}</p>
+          {% elif cliente.situacao == "revogado" %}<span class="etiqueta etiqueta--neutra">{% icone "x" %}Revogada</span>
+          <p class="nota nota--junto">em {{ cliente.revogado_em|date:"d/m/Y" }}</p>
+          {% elif cliente.situacao == "expirado" %}<span class="etiqueta etiqueta--aviso">{% icone "triangle-alert" %}Expirada</span>
+          <p class="nota nota--junto">em {{ cliente.expira_em|date:"d/m/Y" }}</p>
+          {% else %}<span class="etiqueta etiqueta--aviso">{% icone "triangle-alert" %}Suspensa</span>
+          <p class="nota nota--junto">usuário desativado</p>{% endif %}
+          </div>
+        </td>
+        <td data-rotulo="Último uso">{% if cliente.ultimo_uso %}{{ cliente.ultimo_uso|date:"d/m/Y H:i" }}{% else %}nunca{% endif %}</td>
+        <td>{% if not cliente.revogado_em %}<a class="botao botao--discreto" href="{% url 'integracoes:revogar' cliente.pk %}" aria-label="Revogar o acesso de {{ cliente.nome }}">{% icone "x" %}<span>Revogar</span></a>{% endif %}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6" class="tabela__vazia">Nenhuma integração. Crie uma quando outro sistema precisar dos dados.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

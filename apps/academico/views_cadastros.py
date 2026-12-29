@@ -24,6 +24,7 @@ from apps.academico.formularios import (
     FormularioTurma,
 )
 from apps.academico.models import Curso, Disciplina, Turma
+from apps.api.servicos import clientes_ativos
 from apps.contas import escopo
 
 POR_PAGINA = 25
@@ -37,6 +38,7 @@ def inicio(request):
         "total_turmas": escopo.turmas_visiveis(usuario).count(),
         "total_disciplinas": escopo.disciplinas_visiveis(usuario).count(),
         "gerencia": escopo.cursos_gerenciaveis(usuario).exists(),
+        "total_integracoes": clientes_ativos().count() if escopo.pode_gerenciar_usuarios(usuario) else None,
     }
     return render(request, "academico/cadastros/inicio.html", contexto)
 

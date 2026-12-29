@@ -43,6 +43,8 @@ class TipoEvento(models.TextChoices):
     RELATORIO_GERADO = "RELATORIO_GERADO", "Relatório ou exportação gerada"
     RELATORIO_BAIXADO = "RELATORIO_BAIXADO", "Relatório da fila baixado"
     RELATORIO_FALHOU = "RELATORIO_FALHOU", "Geração de relatório falhou"
+    CLIENTE_API_CRIADO = "CLIENTE_API_CRIADO", "Credencial da API criada"
+    CLIENTE_API_REVOGADO = "CLIENTE_API_REVOGADO", "Credencial da API revogada"
 
 
 class EventosQuerySet(models.QuerySet):

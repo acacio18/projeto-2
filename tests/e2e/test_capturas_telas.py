@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 
 import pytest
+from playwright.sync_api import expect
 
 from apps.contas.models import Perfil
 from tests.apoio.fabricas import SENHA_PADRAO, AdminFactory, CoordenadorFactory, ProfessorFactory
@@ -307,3 +308,41 @@ def test_capturas_da_exportacao(page, live_server, settings, tmp_path):
         page.goto(live_server.url + caminho)
         for largura, tema in [(1440, "claro"), (1440, "escuro"), (375, "claro")]:
             _foto(page, nome, largura, tema)
+
+
+def test_capturas_da_api(page, live_server):
+    """E8: integrações (lista, formulário, token criado, revogação) e a documentação da API."""
+    from tests.e2e.test_api_navegador import ADMIN, _abrir_documentacao, _criar_token, _integracoes
+    from tests.e2e.test_paineis_navegador import _entrar as entrar_no_painel
+
+    base = live_server.url
+    clientes = _integracoes()
+    entrar_no_painel(page, base, ADMIN)
+
+    def fotografar(nome):
+        page.evaluate("window.scrollTo(0, 0)")
+        for largura, tema in [(1440, "claro"), (1440, "escuro"), (375, "claro")]:
+            _foto(page, nome, largura, tema)
+
+    for caminho, nome in [
+        ("/cadastros/", "60-cadastros-com-integracoes"),
+        ("/cadastros/integracoes/", "61-integracoes"),
+        (f"/cadastros/integracoes/{clientes[0].pk}/revogar/", "64-revogar"),
+    ]:
+        page.goto(base + caminho)
+        fotografar(nome)
+    page.goto(f"{base}/cadastros/integracoes/nova/")
+    page.get_by_role("button", name="Criar token").click()
+    expect(page.get_by_text("Escolha pelo menos uma permissão.")).to_be_visible()
+    fotografar("62-nova-integracao")
+    _criar_token(page, base)
+    page.get_by_role("textbox", name="Token").evaluate("campo => campo.value = 'suapv2_exemplo_de_token'")
+    fotografar("63-token-criado")
+    _abrir_documentacao(page, base)
+    fotografar("65-documentacao")
+    consulta = page.locator("#operations-Acesso-eu")
+    consulta.locator(".opblock-summary-control").click()
+    consulta.get_by_role("button", name="Try it out").click()
+    consulta.get_by_role("button", name="Execute").click()
+    expect(consulta.locator(".live-responses-table .response .response-col_status")).to_contain_text("200")
+    fotografar("66-documentacao-teste")

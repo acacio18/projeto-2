@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load interface %}
+{% block titulo %}Nova integração{% endblock %}
+{% block conteudo %}
+<a class="voltar" href="{% url 'integracoes:lista' %}">{% icone "arrow-left" %}Integrações</a>
+<div class="cabecalho-pagina">
+  <div>
+    <h1>Nova integração</h1>
+    <p>O sistema recebe um token, que funciona como a senha dele. Libere só o necessário.</p>
+  </div>
+</div>
+<section class="cartao cartao--estreito" aria-label="Dados da integração">
+  {% include "parciais/erros_formulario.html" %}
+  <form method="post" class="formulario" data-envio-unico novalidate>
+    {% csrf_token %}
+    {% include "parciais/campo.html" with campo=form.nome %}
+    {% include "parciais/campo.html" with campo=form.usuario %}
+    <fieldset class="campo campo--opcoes{% if form.permissoes.errors %} campo--erro{% endif %}"{% if form.permissoes.errors %} aria-describedby="permissoes_erro"{% endif %}>
+      <legend class="campo__rotulo">{{ form.permissoes.label }}</legend>
+      {% for opcao in form.permissoes %}
+      <label class="opcao">{{ opcao.tag }}<span>{{ opcao.choice_label }}</span></label>
+      {% endfor %}
+      {% if form.permissoes.errors %}
+      <ul class="campo__erro" id="permissoes_erro">
+        {% for erro in form.permissoes.errors %}<li>{% icone "circle-alert" %}<span>{{ erro }}</span></li>{% endfor %}
+      </ul>
+      {% endif %}
+    </fieldset>
+    {% include "parciais/campo.html" with campo=form.validade_dias %}
+    <div class="acoes acoes--compactas">
+      <button type="submit" class="botao" data-texto-enviando="Criando…">
+        <span class="botao__carregando" aria-hidden="true"></span>{% icone "key-round" %}<span data-rotulo>Criar token</span>
+      </button>
+      <a class="botao botao--secundario" href="{% url 'integracoes:lista' %}">Cancelar</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

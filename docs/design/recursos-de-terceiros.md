@@ -57,3 +57,11 @@ Baixados em 06/11/2026 do jsDelivr (espelho do npm), com versões fixas. Para at
 | `user.svg` | `8f8a9be738986bd3cd24414dd143d076958988d3af099d4ec70d3ae12872d0c1` |
 | `users.svg` | `2c3cb6b0e1d67b85d4359271d51596b1e1d32164aeb821bca96ded9caf72dd87` |
 | `x.svg` | `c9adc6f731c23c2d505948a9c7b3fd9fa1bf8e41144d7842553241215920a636` |
+| `code.svg` | `64e525d1a4920e69a75f925346ce9243a193d9d2163f88bb98408b1208e7caa0` |
+| `copy.svg` | `c4b23fcb5901b43dfdacb4c9901a86607490fea608b426818836c2c89fc3f4e8` |
+| `plug.svg` | `395794b320bb988323cb882d9859be8d01df7f404d077f4f21f75973d2dbd231` |
+
+## Swagger UI (documentação da API, E8)
+
+- Vem no pacote Python `drf-spectacular-sidecar` (versão fixa em `requirements.txt`), licença Apache 2.0. É servido pelo próprio sistema: nenhum arquivo vem de CDN, e o validador externo fica desligado.
+- As cores e as fontes são trocadas em `static/css/app.css` (seção E8), porque as de fábrica não têm contraste.
