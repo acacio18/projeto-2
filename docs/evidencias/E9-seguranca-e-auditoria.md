@@ -55,11 +55,12 @@ Imagens em `docs/evidencias/E9-telas/`. Telas revisadas nos temas claro e escuro
 | Migração em dados reais | Banco local: 22 eventos antigos assinados e conferidos, trilha íntegra |
 | `collectstatic` com a configuração do Render | OK |
 | `check --deploy` | Só o aviso do HSTS (exceção justificada, até a E10) |
-| CI | resultado registrado no commit seguinte |
-| Servidor de testes (Render) | resultado registrado no commit seguinte |
+| CI | Commit `bed4c08`, [run 52620085951](https://github.com/acacio18/projeto-2/actions/runs/52620085951): success, 1344 testes, cobertura 100% numa execução só |
+| Servidor de testes (Render) | Deploy do mesmo commit no ar, com todos os cabeçalhos. Uma falha de login de teste (`teste-de-ip@ifpb.edu.br`) gravou o IP público certo; a tentativa com IP forjado foi recusada (403) pela Cloudflare. Trilha de produção íntegra (21 eventos) e rotina diária agendada |
 
 ## Não verificado
 - **OWASP ZAP:** a varredura automática não foi feita. O plano de testes a prevê para "E9/E10"; fica para a E10, sobre a instalação definitiva.
+- **Telas de auditoria no Render:** só foi conferido que pedem login; o uso foi testado localmente.
 - **Teste de invasão por terceiros.**
 - **Navegadores além do Chromium** com a nova política de conteúdo.
 
