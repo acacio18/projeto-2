@@ -582,7 +582,9 @@ table {
 .campo input[type="text"],
 .campo input[type="email"],
 .campo input[type="password"],
-.campo input[type="search"] {
+.campo input[type="search"],
+.campo input[type="date"],
+.campo input[type="number"] {
   width: 100%;
   min-height: var(--altura-toque);
   padding: var(--espaco-2) var(--espaco-3);
@@ -2115,4 +2117,32 @@ ul.grade-cartoes {
 #documentacao-api .swagger-ui :is(button, input, select, textarea, a):focus-visible {
   outline: 3px solid var(--cor-link);
   outline-offset: 2px;
+}
+
+/* ---------- Auditoria (E9) ---------- */
+.campo input[type="date"] {
+  font: inherit;
+}
+/* Com mensagem de erro, os campos se alinham pelo topo e o botão desce a altura do rótulo. */
+.filtros:has(.campo--erro) {
+  align-items: start;
+}
+.filtros:has(.campo--erro) .campo > .botao {
+  margin-top: calc(1.5em + var(--espaco-1));
+}
+@media (max-width: 767px) {
+  .filtros:has(.campo--erro) .campo > .botao {
+    margin-top: 0;
+  }
+}
+@media (min-width: 768px) {
+  .tabela--auditoria .numero {
+    text-align: left;
+  }
+  .tabela--auditoria .sem-quebra {
+    white-space: nowrap;
+  }
+}
+.detalhes code {
+  overflow-wrap: anywhere;
 }

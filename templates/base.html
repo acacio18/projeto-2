@@ -12,6 +12,7 @@
       <a class="navegacao__link" href="{% url 'cadastros:inicio' %}"{% if secao == 'cadastros' or secao == 'integracoes' or secao == 'api' %} aria-current="page"{% endif %}>{% icone "folder" %}Cadastros</a>
       {% if user.eh_admin %}
       <a class="navegacao__link" href="{% url 'usuarios:lista' %}"{% if secao == 'usuarios' %} aria-current="page"{% endif %}>{% icone "users" %}Usuários</a>
+      <a class="navegacao__link" href="{% url 'auditoria:lista' %}"{% if secao == 'auditoria' %} aria-current="page"{% endif %}>{% icone "shield-check" %}Auditoria</a>
       {% endif %}
       <a class="navegacao__link navegacao__link--recolhido" href="{% url 'contas:alterar_senha' %}"{% if request.resolver_match.url_name == 'alterar_senha' %} aria-current="page"{% endif %}>{% icone "key-round" %}Alterar senha</a>
     </nav>

@@ -3,7 +3,10 @@
 import subprocess  # nosec B404 # usado só para consultar o Tesseract, com comando fixo
 
 from django.conf import settings
+from django.core.cache import cache
 from django.db import DatabaseError, connection
+
+VALIDADE_DO_TESSERACT = 60  # segundos
 
 
 def banco_responde():
@@ -33,9 +36,14 @@ def tesseract_tem_portugues():
     return "por" in {linha.strip() for linha in linhas}
 
 
+def _tesseract_ha_pouco():
+    """O /healthz é público: sem guardar a resposta, cada visita abriria um processo no servidor."""
+    return cache.get_or_set("saude:tesseract", tesseract_tem_portugues, VALIDADE_DO_TESSERACT)
+
+
 def verificar():
     """Executa todas as verificações e devolve ``{nome: passou}``."""
     return {
         "banco": banco_responde(),
-        "tesseract_por": tesseract_tem_portugues(),
+        "tesseract_por": _tesseract_ha_pouco(),
     }

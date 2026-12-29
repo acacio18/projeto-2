@@ -4,8 +4,15 @@ from collections.abc import Callable
 from pathlib import Path
 
 import pytest
+from django.core.cache import cache
 
 from tests.apoio import boletins, digitalizacao
+
+
+@pytest.fixture(autouse=True)
+def _cache_vazio():
+    """Limites, eventos "uma vez por hora" e a saúde do Tesseract ficam no cache de um teste para o outro."""
+    cache.clear()
 
 
 @pytest.fixture(scope="session")

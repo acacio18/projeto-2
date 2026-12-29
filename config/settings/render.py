@@ -23,6 +23,10 @@ SECURE_HSTS_SECONDS = env.int("DJANGO_SECURE_HSTS_SECONDS", default=86400)
 
 ENDERECO_PUBLICO = env("DJANGO_ENDERECO_PUBLICO", default=env("RENDER_EXTERNAL_URL", default="")).rstrip("/")
 
+# Toda requisição ao Render passa pela Cloudflare, que escreve neste cabeçalho o IP de quem acessa (e
+# apaga o que vier de fora). O endereço da conexão é o de uma máquina interna do Render.
+CABECALHO_DO_IP = "HTTP_CF_CONNECTING_IP"
+
 MIDDLEWARE = [
     MIDDLEWARE[0],  # SecurityMiddleware
     "whitenoise.middleware.WhiteNoiseMiddleware",
@@ -44,11 +48,3 @@ DATABASES["default"]["CONN_MAX_AGE"] = env.int("DJANGO_CONN_MAX_AGE", default=60
 DATABASES["default"]["CONN_HEALTH_CHECKS"] = True  # noqa: F405
 
 Q_CLUSTER = {**Q_CLUSTER, "workers": env.int("FILA_PROCESSOS", default=1)}
-
-# Mensagens do Django e da fila no log do Render (painel do serviço, aba "Logs").
-LOGGING = {
-    "version": 1,
-    "disable_existing_loggers": False,
-    "handlers": {"console": {"class": "logging.StreamHandler"}},
-    "root": {"handlers": ["console"], "level": env("DJANGO_LOG_LEVEL", default="INFO")},
-}

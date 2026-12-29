@@ -91,5 +91,5 @@ Sempre em JSON: `{"detail": "..."}` ou uma lista de textos por campo.
 ## 8. Cuidados
 
 - As respostas têm dados de adolescentes (LGPD, Art. 14): guarde só o necessário e pelo tempo necessário. Fotos não saem pela API.
-- Tudo o que a integração grava ou gera entra na auditoria com o nome dela.
+- Tudo o que a integração grava ou gera entra na auditoria com o nome dela. O uso da credencial também aparece: um evento por hora, por endereço.
 - **Versão:** mudança que quebra quem já usa a API sai em `/api/v2/`. Campos novos podem aparecer na v1; ignore os que não conhecer.

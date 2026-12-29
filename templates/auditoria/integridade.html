@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% load interface static %}
+{% block titulo %}Integridade da auditoria{% endblock %}
+{% block scripts %}<script src="{% static 'js/copiar.js' %}" defer></script>{% endblock %}
+{% block conteudo %}
+<a class="voltar" href="{% url 'auditoria:lista' %}">{% icone "arrow-left" %}Auditoria</a>
+<div class="cabecalho-pagina">
+  <div>
+    <h1>Integridade da auditoria</h1>
+    <p>Mostra se alguém alterou, apagou ou inseriu eventos direto no banco de dados.</p>
+  </div>
+</div>
+{% include "auditoria/_situacao.html" %}
+
+{% if ultima and not ultima.detalhes.integra %}
+<section class="cartao" aria-labelledby="titulo-problemas">
+  <h2 class="cartao__titulo" id="titulo-problemas">{% icone "triangle-alert" %}O que está errado</h2>
+  <ul class="lista-simples">
+    {% for problema in ultima.detalhes.problemas %}<li>{{ problema }}</li>{% endfor %}
+  </ul>
+  {% if ultima.detalhes.quantidade_de_problemas > ultima.detalhes.problemas|length %}<p class="nota">Só os primeiros {{ ultima.detalhes.problemas|length }} de {{ ultima.detalhes.quantidade_de_problemas }} aparecem aqui.</p>{% endif %}
+  <p>Não apague nada. Guarde uma cópia do banco e procure quem tem a senha dele.</p>
+</section>
+{% endif %}
+
+<section class="cartao cartao--estreito" aria-labelledby="titulo-conferir">
+  <h2 class="cartao__titulo" id="titulo-conferir">{% icone "shield-check" %}Conferir agora</h2>
+  {% include "parciais/erros_formulario.html" %}
+  <form method="post" class="formulario" data-envio-unico novalidate>
+    {% csrf_token %}
+    {% include "parciais/campo.html" with campo=form.codigo %}
+    <div class="acoes acoes--compactas">
+      <button type="submit" class="botao" data-texto-enviando="Conferindo…">
+        <span class="botao__carregando" aria-hidden="true"></span>{% icone "shield-check" %}<span data-rotulo>Conferir</span>
+      </button>
+    </div>
+  </form>
+</section>
+
+{% if codigo %}
+<section class="cartao cartao--estreito" aria-labelledby="titulo-codigo">
+  <h2 class="cartao__titulo" id="titulo-codigo">{% icone "key-round" %}Código atual</h2>
+  <p>Anote este código fora do sistema de vez em quando. Com ele, a conferência percebe até os eventos mais recentes que alguém apagar.</p>
+  <div class="campo">
+    <label class="campo__rotulo" for="codigo-atual">Código do último evento</label>
+    <input class="campo__entrada campo__entrada--codigo" type="text" id="codigo-atual" value="{{ codigo }}" readonly autocomplete="off" spellcheck="false">
+  </div>
+  <div class="acoes">
+    <button type="button" class="botao botao--secundario" data-copiar="codigo-atual" hidden>{% icone "copy" %}<span data-rotulo>Copiar código</span></button>
+  </div>
+  <p class="so-leitor" role="status" data-copiado></p>
+</section>
+{% endif %}
+{% endblock %}

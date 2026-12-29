@@ -16,6 +16,7 @@ from django_q.models import Failure, OrmQ
 
 from apps.analytics.apresentacao import numero
 from apps.auditoria.models import EventoAuditoria, TipoEvento
+from apps.auditoria.servicos import ultima_verificacao
 from apps.contas import escopo
 from apps.contas.models import Perfil
 from apps.importacao.models import Importacao, StatusImportacao
@@ -149,6 +150,7 @@ def _administracao() -> dict:
         convites=Count("pk", filter=Q(is_active=True, password__startswith=UNUSABLE_PASSWORD_PREFIX)),
     )
     verificacoes = saude.verificar()
+    ultima_conferencia = ultima_verificacao()
     return {
         "usuarios": usuarios,
         "acessos": EventoAuditoria.objects.filter(tipo=TipoEvento.LOGIN_SUCESSO, momento__gte=desde)
@@ -171,6 +173,7 @@ def _administracao() -> dict:
             {"nome": "Banco de dados", "ok": verificacoes["banco"]},
             {"nome": "Tesseract (OCR em português)", "ok": verificacoes["tesseract_por"]},
         ],
+        "auditoria": ultima_conferencia.detalhes.get("integra", False) if ultima_conferencia else None,
     }
 
 

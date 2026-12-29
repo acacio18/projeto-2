@@ -44,7 +44,9 @@ Em desenvolvimento. Etapas concluídas:
 
 - **E8, API:** outros sistemas podem consultar cadastros, notas, indicadores e riscos, enviar boletins e gerar relatórios em `/api/v1/`. O administrador cria o acesso em **Cadastros → Integrações**, com um token que age em nome de uma pessoa e pode ser revogado na hora. A documentação interativa fica em `/api/`.
 
-Próxima: E9 (segurança e auditoria).
+- **E9, segurança e auditoria:** o administrador vê em **Auditoria** quem fez o quê, quando e de onde, filtra e exporta. Os eventos são assinados em sequência, e a conferência mostra se alguém mexeu neles direto no banco. Há também limites de tentativas por rede e uma política de conteúdo que barra código estranho nas páginas.
+
+Próxima: E10 (produção).
 
 ## Documentação
 
@@ -56,6 +58,7 @@ Próxima: E9 (segurança e auditoria).
 - [Fórmulas, regras e indicadores](docs/design/formulas-e-indicadores.md) (como cada número é calculado)
 - [Formatos de exportação](docs/design/formatos-de-exportacao.md) (o que há em cada arquivo)
 - [Guia da API](docs/design/api.md) (para quem vai ligar outro sistema)
+- [Segurança, auditoria e guarda de dados](docs/design/seguranca.md)
 - [Evidências por etapa](docs/evidencias/)
 
 ## Stack prevista

@@ -167,7 +167,7 @@ def test_a_auditoria_diz_por_qual_integracao_veio(client):
     assert client.post("/api/v1/cursos/", dados, "application/json").status_code == 201
     pela_sessao, pela_api = (
         EventoAuditoria.objects.order_by("-pk")[0],
-        EventoAuditoria.objects.filter(detalhes__has_key="cliente_api"),
+        EventoAuditoria.objects.filter(tipo=TipoEvento.CADASTRO_CRIADO, detalhes__has_key="cliente_api"),
     )
     assert [e.detalhes["cliente_api"] for e in pela_api] == [{"id": cliente.pk, "nome": cliente.nome}]
     assert "cliente_api" not in pela_sessao.detalhes

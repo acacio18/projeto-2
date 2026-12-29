@@ -45,6 +45,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "apps.ops.seguranca.CabecalhosDeSeguranca",  # CSP e afins; registra os acessos negados
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -140,9 +141,27 @@ AXES_USERNAME_CALLABLE = "apps.contas.autenticacao.email_da_tentativa"
 AXES_CLIENT_IP_CALLABLE = "apps.contas.rede.ip_do_cliente"
 # O axes recomenda bloquear também por IP (W006). Não fazemos isso: na rede de um campus todos saem
 # pelo mesmo IP público, e 5 erros de pessoas diferentes trancariam o campus inteiro. O risco de
-# testar uma senha comum em várias contas fica atenuado pelos validadores de senha; uma limitação por
-# IP com limite próprio está prevista na revisão de segurança da E9.
+# testar uma senha comum em várias contas fica com o limite por IP logo abaixo, bem mais alto.
 SILENCED_SYSTEM_CHECKS = ["axes.W006"]
+
+# Limites por endereço de rede (E9, apps/contas/limites.py): N falhas de login do mesmo IP, em qualquer
+# conta, param o login daquele IP; e pedidos de nova senha por hora, por e-mail e por IP.
+CONTAS_LIMITE_IP_FALHAS = env.int("CONTAS_LIMITE_IP_FALHAS", default=60)
+CONTAS_LIMITE_IP_MINUTOS = env.int("CONTAS_LIMITE_IP_MINUTOS", default=15)
+CONTAS_LIMITE_SENHA_POR_EMAIL = env.int("CONTAS_LIMITE_SENHA_POR_EMAIL", default=3)
+CONTAS_LIMITE_SENHA_POR_IP = env.int("CONTAS_LIMITE_SENHA_POR_IP", default=20)
+# Cabeçalho (nome no formato do WSGI, ex.: HTTP_CF_CONNECTING_IP) em que o proxy escreve o IP de quem
+# acessa. Vazio: sem proxy, vale o endereço da conexão. Só configure se TODA requisição passar pelo proxy.
+CABECALHO_DO_IP = env("DJANGO_CABECALHO_DO_IP", default="")
+
+# --- Auditoria e guarda de dados (E9: ID 13 e PRC-14) --------------------------------------------
+# Chave que assina os eventos. Trocá-la depois faz a conferência acusar todos os eventos antigos. Sem ela,
+# a assinatura usa a SECRET_KEY, e aí é a SECRET_KEY que não pode mudar.
+AUDITORIA_CHAVE = env("AUDITORIA_CHAVE", default="") or SECRET_KEY
+# Dias de guarda dos eventos. 0: guarda tudo, até a instituição definir um prazo (mínimo aceito: 180).
+AUDITORIA_GUARDA_DIAS = env.int("AUDITORIA_GUARDA_DIAS", default=0)
+# Dias de guarda dos registros de tentativas do django-axes (e-mail, IP e navegador).
+ACESSOS_GUARDA_DIAS = env.int("ACESSOS_GUARDA_DIAS", default=180)
 
 # E-mail (convites e redefinição de senha). Sem configuração, as mensagens saem no terminal.
 # Para enviar de verdade, o .env aponta o SMTP; a senha fica num arquivo fora do repositório
@@ -254,4 +273,26 @@ Q_CLUSTER = {
     "max_attempts": 1,  # a leitura não é repetida sozinha: o professor reenvia, se quiser
     "catch_up": False,
     "label": "Fila de tarefas",
+}
+
+# Log do servidor no terminal (no Render, na aba "Logs"), sem e-mails, matrículas, tokens nem links de
+# senha: apps/ops/logs.py troca esses trechos, inclusive nos erros.
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "sem_dados_pessoais": {
+            "()": "apps.ops.logs.FormatadorSemDadosPessoais",
+            "format": "{asctime} {levelname} {name}: {message}",
+            "style": "{",
+        }
+    },
+    "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "sem_dados_pessoais"}},
+    "root": {"handlers": ["console"], "level": env("DJANGO_LOG_LEVEL", default="INFO")},
+    "loggers": {
+        # O Django cria estes dois com saída própria; aqui eles passam a usar a mesma, com as trocas.
+        "django": {"handlers": [], "level": "INFO", "propagate": True},
+        "django.server": {"handlers": [], "level": "INFO", "propagate": True},
+        "axes.apps": {"level": "WARNING"},  # só anuncia a versão a cada comando
+    },
 }

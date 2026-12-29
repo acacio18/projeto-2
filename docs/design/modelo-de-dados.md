@@ -55,7 +55,9 @@ erDiagram
                      string valor
                      bool confirmada
                      date vigente_desde }
-    EventoAuditoria { datetime momento
+    EventoAuditoria { bigint numero UK
+                      string assinatura
+                      datetime momento
                       string tipo
                       json detalhes "antes e depois" }
     ClienteApi { string nome "único entre os não revogados"
@@ -76,7 +78,7 @@ erDiagram
 | Bimestre de 1 a 4 (RN-19) | `CHECK` no registro e no bimestre de corte. |
 | Sem duplicatas | Códigos do SUAP únicos (curso; disciplina no curso; diário no ano e período; matrícula); mesmo SHA-256 no mesmo diário é recusado. |
 | Coerência do diário | Disciplina e turma do mesmo curso e ano do diário; professor ativo com perfil Professor ou Coordenador (validação do modelo). |
-| Auditoria só de inclusão (ID 13) | Gatilho em `auditoria_eventoauditoria` (`auditoria/0002`). |
+| Auditoria só de inclusão (ID 13) | Gatilho em `auditoria_eventoauditoria` (`auditoria/0002`). Desde a E9, `numero` único e `assinatura` encadeada (`auditoria/0010`); o gatilho só deixa passar o `DELETE` do expurgo por prazo. |
 
 ## Por que a turma é opcional
 

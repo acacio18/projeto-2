@@ -18,6 +18,7 @@ python manage.py preparar_admin || true
 
 # O Render recebe o HTTPS e repassa ao contêiner; só o proxy dele alcança esta porta, por isso o
 # endereço do cliente e o esquema (https) vêm dos cabeçalhos X-Forwarded-* desse proxy.
+# Maior envio aceito: o lote de boletins (100 MB) com folga; o padrão do Waitress é 1 GB.
 exec waitress-serve \
   --listen="0.0.0.0:${PORT:-10000}" \
   --threads="${SERVIDOR_THREADS:-4}" \
@@ -25,4 +26,5 @@ exec waitress-serve \
   --trusted-proxy-count=1 \
   --trusted-proxy-headers='x-forwarded-for x-forwarded-proto' \
   --clear-untrusted-proxy-headers \
+  --max-request-body-size="${SERVIDOR_ENVIO_MAXIMO_BYTES:-115343360}" \
   config.wsgi:application

@@ -1,5 +1,7 @@
 """Ponto único para gravar eventos de auditoria."""
 
+from django.core.cache import cache
+
 from apps.auditoria.models import EventoAuditoria
 from apps.contas.rede import agente_do_cliente, ip_do_cliente
 
@@ -37,3 +39,14 @@ def registrar(
         agente=agente_do_cliente(request) if request is not None else "",
         detalhes=detalhes,
     )
+
+
+def registrar_uma_vez(segundos: int, chave: str, tipo, **dados):
+    """Grava só o primeiro evento de cada ``chave`` no intervalo.
+
+    Serve para o que pode se repetir centenas de vezes (tentativas recusadas, uso da API): a trilha mostra
+    que aconteceu sem que alguém consiga enchê-la de propósito.
+    """
+    if cache.add(f"auditoria:{tipo}:{chave}", True, segundos):
+        return registrar(tipo, **dados)
+    return None

@@ -1,0 +1,10 @@
+{% load interface %}{% if ultima.detalhes.integra %}<div class="alerta alerta--sucesso" role="note">
+  {% icone "shield-check" %}
+  <p><strong>Nenhuma adulteração encontrada.</strong> {{ ultima.detalhes.total }} evento{{ ultima.detalhes.total|pluralize }} conferido{{ ultima.detalhes.total|pluralize }} em {{ ultima.momento|date:"d/m/Y H:i" }}, {% if ultima.usuario %}por {{ ultima.usuario.nome }}{% else %}pela rotina diária{% endif %}.</p>
+</div>{% elif ultima %}<div class="alerta alerta--erro" role="alert">
+  {% icone "triangle-alert" %}
+  <p><strong>A auditoria foi alterada por fora do sistema.</strong> {{ ultima.detalhes.quantidade_de_problemas }} problema{{ ultima.detalhes.quantidade_de_problemas|pluralize }} na conferência de {{ ultima.momento|date:"d/m/Y H:i" }}.{% if com_link %} <a href="{% url 'auditoria:integridade' %}">Ver os problemas</a>{% endif %}</p>
+</div>{% else %}<div class="alerta alerta--info" role="note">
+  {% icone "info" %}
+  <p>A sequência de eventos ainda não foi conferida. A rotina diária faz isso de madrugada; você também pode conferir agora.</p>
+</div>{% endif %}

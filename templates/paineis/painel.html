@@ -140,6 +140,7 @@
       <h3 class="cartao__titulo" id="titulo-saude">{% icone "circle-check" %}Saúde</h3>
       <ul class="lista-contagem">
         {% for v in adm.saude %}<li>{{ v.nome }}{% if v.ok %}<span class="etiqueta etiqueta--sucesso">{% icone "circle-check" %}funcionando</span>{% else %}<span class="etiqueta etiqueta--erro">{% icone "circle-alert" %}com problema</span>{% endif %}</li>{% endfor %}
+        <li>Auditoria{% if adm.auditoria %}<span class="etiqueta etiqueta--sucesso">{% icone "circle-check" %}íntegra</span>{% elif adm.auditoria is None %}<span class="etiqueta etiqueta--neutra">ainda não conferida</span>{% else %}<a class="etiqueta etiqueta--erro" href="{% url 'auditoria:integridade' %}">{% icone "circle-alert" %}adulterada: ver</a>{% endif %}</li>
         <li>Tarefas esperando na fila<span class="numero forte">{{ adm.fila.pendentes }}</span></li>
         <li>Tarefas com erro ({{ adm.dias }} dias)<span class="numero forte">{{ adm.fila.falhas }}</span></li>
       </ul>

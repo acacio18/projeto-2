@@ -38,7 +38,14 @@ def _foto(page, nome, largura, tema="claro", altura=900):
 def _foto_da_secao(page, seletor, nome, largura, tema="claro"):
     _preparar(page, largura, tema)
     # A foto de um trecho é montada rolando a página: sem isto, o cabeçalho fixo aparece no meio dela.
-    page.add_style_tag(content=".cabecalho, .tabela thead th { position: static !important; }")
+    # Folha criada por script: um <style> na página seria barrado pela política de conteúdo (CSP).
+    page.evaluate(
+        """() => {
+            const folha = new CSSStyleSheet();
+            folha.replaceSync(".cabecalho, .tabela thead th { position: static !important; }");
+            document.adoptedStyleSheets = [folha];
+        }"""
+    )
     page.locator(seletor).screenshot(path=str(Path(PASTA) / f"{nome}-{largura}-{tema}.png"))
 
 
@@ -346,3 +353,53 @@ def test_capturas_da_api(page, live_server):
     consulta.get_by_role("button", name="Execute").click()
     expect(consulta.locator(".live-responses-table .response .response-col_status")).to_contain_text("200")
     fotografar("66-documentacao-teste")
+
+
+def test_capturas_da_auditoria(page, live_server):
+    """E9: auditoria (lista, filtro, evento, conferência em cada situação) e o limite de tentativas."""
+    from tests.e2e.test_auditoria_navegador import ADMIN, _adulterar, _trilha
+    from tests.e2e.test_paineis_navegador import _entrar as entrar_no_painel
+
+    base = live_server.url
+    evento = _trilha()
+    page.goto(f"{base}/entrar/")
+    entrar_no_painel(page, base, ADMIN)
+
+    def fotografar(nome, larguras=((1440, "claro"), (1440, "escuro"), (375, "claro"))):
+        page.evaluate("window.scrollTo(0, 0)")
+        for largura, tema in larguras:
+            _foto(page, nome, largura, tema)
+
+    page.goto(f"{base}/auditoria/")
+    fotografar("70-auditoria", ((1440, "claro"), (1440, "escuro"), (1024, "claro"), (375, "claro")))
+    page.goto(f"{base}/auditoria/?tipo=LOGIN_FALHA&de=2026-02-01&ate=2026-01-01")
+    fotografar("71-auditoria-filtro-invalido")
+    page.goto(f"{base}/auditoria/?quem=ninguem")
+    fotografar("72-auditoria-vazia")
+    page.goto(f"{base}/auditoria/{evento}/")
+    fotografar("73-evento")
+    page.goto(f"{base}/auditoria/integridade/")
+    fotografar("74-integridade-nunca-conferida")
+    page.get_by_role("button", name="Conferir").click()
+    expect(page.get_by_text("Nenhuma adulteração encontrada")).to_be_visible()
+    fotografar("75-integridade-certa")
+    _adulterar()
+    page.get_by_role("button", name="Conferir").click()
+    expect(page.get_by_role("heading", name="O que está errado")).to_be_visible()
+    fotografar("76-integridade-adulterada")
+    page.goto(f"{base}/painel/")
+    fotografar("77-painel-com-alerta")
+    page.goto(f"{base}/auditoria/")
+    fotografar("78-auditoria-com-alerta", ((1440, "claro"), (375, "claro")))
+
+
+def test_captura_do_limite_de_tentativas(page, live_server, settings):
+    settings.CONTAS_LIMITE_IP_FALHAS = 1
+    page.goto(f"{live_server.url}/entrar/")
+    for _ in range(2):
+        page.get_by_label("E-mail institucional").fill("ninguem@ifpb.edu.br")
+        page.get_by_label("Senha", exact=True).fill("senha-errada")
+        page.get_by_role("button", name="Entrar").click()
+    expect(page.get_by_role("heading", level=1)).to_have_text("Muitas tentativas de entrar")
+    for largura, tema in [(1440, "claro"), (1440, "escuro"), (375, "claro")]:
+        _foto(page, "79-limite-de-tentativas", largura, tema)

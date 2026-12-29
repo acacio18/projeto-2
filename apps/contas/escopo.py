@@ -33,6 +33,11 @@ def pode_gerenciar_usuarios(usuario) -> bool:
     return tem_perfil(usuario, Perfil.ADMIN)
 
 
+def exigir_auditoria(usuario) -> None:
+    """A trilha tem e-mails, IPs e ações de todos: só o Administrador vê, confere e exporta (ID 13)."""
+    exigir_perfil(usuario, Perfil.ADMIN)
+
+
 def usuarios_visiveis(usuario):
     """Usuários cujo cadastro `usuario` pode ver (o coordenador vê também os professores dos seus cursos)."""
     modelo = get_user_model()

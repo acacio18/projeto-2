@@ -1,17 +1,21 @@
-"""Dados de rede da requisição, usados pela auditoria e pelo bloqueio de login (django-axes).
+"""Dados de rede da requisição, usados pela auditoria e pelos limites de tentativas.
 
-O IP vem só do REMOTE_ADDR. Cabeçalhos como X-Forwarded-For podem ser forjados pelo cliente; eles só
-serão considerados na E10, quando houver um proxy reverso confiável configurado.
+O IP vem do REMOTE_ADDR. Cabeçalhos como X-Forwarded-For podem ser forjados por quem acessa, então só
+vale o cabeçalho que a configuração indicar (``CABECALHO_DO_IP``), escrito por um proxy por onde toda
+requisição passa. Com ele configurado, a falta dele vira "sem IP": o REMOTE_ADDR seria o do proxy, e os
+limites por IP tratariam todas as pessoas como uma só.
 """
 
 import ipaddress
 
+from django.conf import settings
+
 
 def ip_do_cliente(request) -> str | None:
-    endereco = request.META.get("REMOTE_ADDR")
+    endereco = request.META.get(settings.CABECALHO_DO_IP or "REMOTE_ADDR")
     try:
-        return str(ipaddress.ip_address(endereco))
-    except (TypeError, ValueError):
+        return str(ipaddress.ip_address((endereco or "").strip()))
+    except ValueError:
         return None
 
 

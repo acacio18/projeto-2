@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load interface %}
+{% block titulo %}Evento {{ evento.numero }}{% endblock %}
+{% block conteudo %}
+<a class="voltar" href="{% url 'auditoria:lista' %}">{% icone "arrow-left" %}Auditoria</a>
+<div class="cabecalho-pagina">
+  <div>
+    <h1>{{ evento.get_tipo_display }}</h1>
+    <p>Evento nº {{ evento.numero }} · {{ evento.momento|date:"d/m/Y H:i:s" }}</p>
+  </div>
+</div>
+<section class="cartao" aria-label="Dados do evento">
+  <dl class="detalhes">
+    <dt>Quem fez</dt><dd>{% if evento.usuario %}{{ evento.usuario.nome }} ({{ evento.usuario.email }}){% elif evento.email_informado or evento.ip %}Alguém sem login{% else %}O próprio sistema{% endif %}</dd>
+    {% if evento.email_informado %}<dt>E-mail digitado</dt><dd>{{ evento.email_informado }}</dd>{% endif %}
+    {% if evento.objeto_texto %}<dt>Registro afetado</dt><dd>{{ evento.objeto_texto }}</dd>{% endif %}
+    <dt>Endereço IP</dt><dd>{{ evento.ip|default:"não informado" }}</dd>
+    <dt>Navegador</dt><dd>{{ evento.agente|default:"não informado" }}</dd>
+    {% for rotulo, texto in evento.detalhes_texto %}<dt>{{ rotulo }}</dt><dd>{{ texto }}</dd>{% endfor %}
+    <dt>Assinatura</dt><dd><code>{{ evento.assinatura }}</code></dd>
+  </dl>
+</section>
+{% endblock %}

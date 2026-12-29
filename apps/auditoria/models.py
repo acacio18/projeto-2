@@ -1,13 +1,16 @@
-"""Trilha de auditoria somente de inclusão (base do ID 13; completada na E9).
+"""Trilha de auditoria somente de inclusão (ID 13).
 
 Um evento nunca é alterado nem apagado. Isso vale em duas camadas: no Python (save/delete e as
 operações em lote do QuerySet recusam) e no PostgreSQL (gatilho criado na migração 0002, que barra
-UPDATE e DELETE até para quem acessa o banco direto).
+UPDATE e DELETE até para quem acessa o banco direto). A terceira camada mostra a adulteração de quem
+passar pelas duas: cada evento é numerado e assinado junto com o anterior (``cadeia.py``).
 """
 
 from django.conf import settings
-from django.db import models
+from django.db import models, transaction
 from django.utils import timezone
+
+from apps.auditoria import cadeia
 
 
 class EventoImutavelError(Exception):
@@ -45,6 +48,14 @@ class TipoEvento(models.TextChoices):
     RELATORIO_FALHOU = "RELATORIO_FALHOU", "Geração de relatório falhou"
     CLIENTE_API_CRIADO = "CLIENTE_API_CRIADO", "Credencial da API criada"
     CLIENTE_API_REVOGADO = "CLIENTE_API_REVOGADO", "Credencial da API revogada"
+    CLIENTE_API_USADO = "CLIENTE_API_USADO", "Credencial da API usada"
+    TOKEN_API_RECUSADO = "TOKEN_API_RECUSADO", "Token da API recusado"
+    ACESSO_NEGADO = "ACESSO_NEGADO", "Acesso negado a quem estava logado"
+    LIMITE_ATINGIDO = "LIMITE_ATINGIDO", "Limite de tentativas atingido"
+    PARAMETRO_DEFINIDO = "PARAMETRO_DEFINIDO", "Parâmetro de regra definido"
+    AUDITORIA_EXPORTADA = "AUDITORIA_EXPORTADA", "Auditoria exportada"
+    AUDITORIA_VERIFICADA = "AUDITORIA_VERIFICADA", "Integridade da auditoria verificada"
+    AUDITORIA_EXPURGADA = "AUDITORIA_EXPURGADA", "Eventos antigos apagados pelo prazo de guarda"
 
 
 class EventosQuerySet(models.QuerySet):
@@ -54,8 +65,15 @@ class EventosQuerySet(models.QuerySet):
     def delete(self):
         raise EventoImutavelError("Eventos de auditoria não podem ser apagados.")
 
+    def bulk_create(self, *args, **kwargs):
+        raise EventoImutavelError("Eventos de auditoria são gravados um a um, para entrar na sequência.")
+
+    def bulk_update(self, *args, **kwargs):
+        raise EventoImutavelError("Eventos de auditoria não podem ser alterados.")
+
 
 class EventoAuditoria(models.Model):
+    numero = models.BigIntegerField("número", unique=True, editable=False)
     momento = models.DateTimeField("momento", default=timezone.now, db_index=True, editable=False)
     tipo = models.CharField("tipo", max_length=40, choices=TipoEvento.choices, db_index=True)
     usuario = models.ForeignKey(
@@ -74,13 +92,14 @@ class EventoAuditoria(models.Model):
     ip = models.GenericIPAddressField("IP", null=True, blank=True)
     agente = models.CharField("navegador (user agent)", max_length=300, blank=True)
     detalhes = models.JSONField("detalhes", default=dict, blank=True)
+    assinatura = models.CharField("assinatura", max_length=64, editable=False)
 
     objects = EventosQuerySet.as_manager()
 
     class Meta:
         verbose_name = "evento de auditoria"
         verbose_name_plural = "eventos de auditoria"
-        ordering = ["-momento", "-id"]
+        ordering = ["-numero"]
 
     def __str__(self):
         return f"{self.momento:%d/%m/%Y %H:%M:%S} {self.get_tipo_display()}"
@@ -88,7 +107,9 @@ class EventoAuditoria(models.Model):
     def save(self, *args, **kwargs):
         if not self._state.adding:
             raise EventoImutavelError("Eventos de auditoria não podem ser alterados.")
-        super().save(*args, **kwargs)
+        with transaction.atomic(savepoint=False):
+            cadeia.encadear(self)
+            super().save(*args, **kwargs)
 
     def delete(self, *args, **kwargs):
         raise EventoImutavelError("Eventos de auditoria não podem ser apagados.")

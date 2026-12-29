@@ -111,6 +111,16 @@ O usuário pediu que estas quatro pendências fossem resolvidas com base nas inf
 - **Leitura não vai para a auditoria:** só o que grava, gera ou baixa. A E9 decide se as consultas também entram.
 - **Art. 72:** como nos relatórios, a API diz quantos estudantes estão fora das comparações, sem dizer quais.
 
+## Decisões da E9 (29/12/2026)
+
+- **Consultas não entram na auditoria:** nem abrir telas, nem ler pela API. Da API fica um evento por hora, por credencial e endereço. A instituição pode pedir o registro de consultas.
+- **Guarda da auditoria (PRC-14):** o sistema guarda tudo até a instituição definir um prazo. O prazo mínimo aceito é de 180 dias, por referência ao Marco Civil da Internet (Lei 12.965/2014, Art. 15, 6 meses para registros de acesso).
+- **Chave da auditoria separada** (`AUDITORIA_CHAVE`): trocar a `SECRET_KEY` não invalida a trilha.
+- **Limite de login por IP alto (60 falhas em 15 minutos):** a rede do campus pode sair por um IP só. Ajustável no `.env`.
+- **Parâmetro do Regimento por comando, sem tela:** a troca é rara e muda a situação de turmas inteiras. A vigência não pode começar no passado.
+- **HSTS desligado por padrão** até o HTTPS definitivo da E10.
+- **Exceção da CSP:** só a página `/api/` aceita estilo em linha, exigido pelo Swagger UI.
+
 ## Carômetro e fotos dos estudantes (17/12/2026)
 
 - **Pedido do usuário:** enviar o carômetro da turma (PDF padrão do SUAP) junto com os boletins e mostrar a foto do aluno ao clicar no nome.

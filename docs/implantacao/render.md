@@ -40,12 +40,18 @@ Ficam só no painel do Render (Environment), nunca no repositório:
 |---|---|
 | `DATABASE_URL` | conexão do Neon (`postgresql://…?sslmode=require`), a "direta", sem *pooler* |
 | `DJANGO_SECRET_KEY` | gerada aleatoriamente |
+| `AUDITORIA_CHAVE` | assina os eventos da auditoria; gerada aleatoriamente. **Não troque:** a conferência acusaria todos os eventos antigos. Cópia em `%USERPROFILE%\.suap_v2\auditoria_chave.txt` |
 | `SUAP_ADMIN_EMAIL` e `SUAP_ADMIN_NOME` | o primeiro administrador |
 | `DJANGO_EMAIL_APPS_SCRIPT_URL` e `DJANGO_EMAIL_APPS_SCRIPT_CHAVE` | o Apps Script publicado e a chave dele |
 | `DJANGO_DEFAULT_FROM_EMAIL` | nome do remetente (o endereço é o da conta Google do script) |
 
 Os segredos locais (chave da API do Render, conexão do Neon e chave do Apps Script) ficam em
 `%USERPROFILE%\.suap_v2\`, como as outras senhas.
+
+## Endereço IP de quem acessa
+
+Toda requisição passa pela Cloudflare, que escreve o IP no cabeçalho `CF-Connecting-IP`. `config/settings/render.py`
+manda o sistema ler esse cabeçalho; o endereço da conexão é o de uma máquina interna do Render.
 
 ## Atualizações
 
