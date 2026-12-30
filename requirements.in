@@ -23,6 +23,9 @@ django-q2
 argon2-cffi
 django-axes
 
+# Criptografia dos backups
+cryptography
+
 # Leitura de PDF e OCR
 pdfplumber
 pypdfium2

@@ -4,6 +4,7 @@ As views só verificam o escopo (``apps.contas.escopo``) e entregam o que os mó
 prepararam; fora do escopo, 404.
 """
 
+from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -23,6 +24,18 @@ def painel(request):
     ano = request.GET.get("ano", "")
     contexto = perfil.painel(request.user, int(ano) if ano.isdigit() else None)
     return render(request, "paineis/painel.html", contexto)
+
+
+@login_required
+@require_GET
+def ajuda(request):
+    """Manual de uso. Cada pessoa vê também a parte do próprio perfil."""
+    contexto = {
+        "coordena": request.user.eh_admin or escopo.cursos_gerenciaveis(request.user).exists(),
+        "sessao_minutos": settings.SESSION_COOKIE_AGE // 60,
+        "convite_horas": settings.PASSWORD_RESET_TIMEOUT // 3600,
+    }
+    return render(request, "paineis/ajuda.html", contexto)
 
 
 @login_required

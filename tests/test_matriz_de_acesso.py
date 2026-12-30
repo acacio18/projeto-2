@@ -24,6 +24,7 @@ from apps.api.models import Permissao
 from apps.auditoria.models import EventoAuditoria
 from apps.importacao import servicos as versoes
 from apps.importacao.models import LoteImportacao
+from apps.ops import prontidao
 from apps.relatorios.models import Formato, RelatorioNaFila, Tipo
 from tests.apoio import boletins_simulados as simulados
 from tests.apoio.cenario import banco_do_arquivo
@@ -43,6 +44,8 @@ TELAS = {
     "inicio": ((), (302,) * 6),
     "painel": ((), DE_QUEM_ENTROU),
     "healthz": ((), PUBLICA),
+    "readyz": ((), PUBLICA),  # sem login: serve ao monitoramento
+    "ajuda": ((), DE_QUEM_ENTROU),
     "contas:entrar": ((), (200, 302, 302, 302, 302, 302)),
     "contas:alterar_senha": ((), DE_QUEM_ENTROU),
     "contas:esqueci_senha": ((), PUBLICA),
@@ -126,6 +129,7 @@ def _cenario_pronto(django_db_setup, django_db_blocker, tmp_path_factory):
 
 
 def _montar() -> dict:
+    prontidao.dar_sinal()  # sem o sinal da fila, o /readyz responde 503
     escola = montar_escola()
     professor, versao = escola["professor"], escola["vigentes"][0]
     pendente = versoes.registrar_versao(

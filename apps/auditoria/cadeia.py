@@ -78,6 +78,21 @@ def encadear(evento) -> None:
     evento.assinatura = assinar(evento, anterior)
 
 
+def chave_confere() -> bool:
+    """A chave configurada é a que assinou o último evento? Com outra, gravar quebraria a sequência.
+
+    Serve a quem usa o banco de fora do servidor (o backup, por exemplo). O primeiro evento guardado não
+    tem o anterior para conferir, e então vale a conferência completa.
+    """
+    from apps.auditoria.models import EventoAuditoria
+
+    ultimos = list(EventoAuditoria.objects.order_by("-numero")[:2])
+    if len(ultimos) < 2:
+        return verificar().integra
+    ultimo, anterior = ultimos
+    return hmac.compare_digest(assinar(ultimo, anterior.assinatura), ultimo.assinatura)
+
+
 def codigo(numero: int, assinatura: str) -> str:
     return f"{numero}-{assinatura[:CARACTERES_DO_CODIGO]}"
 

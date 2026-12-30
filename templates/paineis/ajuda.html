@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% load interface %}
+{% block titulo %}Ajuda{% endblock %}
+{% block conteudo %}
+<div class="cabecalho-pagina">
+  <div>
+    <h1>Ajuda</h1>
+    <p>Como usar o SUAP V2, do envio do boletim ao relatório.</p>
+  </div>
+</div>
+<div class="manual">
+  <nav class="cartao manual__sumario" aria-labelledby="titulo-sumario">
+    <h2 class="cartao__titulo" id="titulo-sumario">Nesta página</h2>
+    <ul>
+      <li><a href="#comecar">O essencial em 4 passos</a></li>
+      <li><a href="#enviar">Enviar o boletim</a></li>
+      <li><a href="#conferir">Conferir e confirmar</a></li>
+      <li><a href="#analise">Entender a análise</a></li>
+      <li><a href="#riscos">Riscos e recomendações</a></li>
+      <li><a href="#comparar">Turma, estudante e comparação</a></li>
+      <li><a href="#relatorios">Baixar relatórios</a></li>
+      {% if coordena %}<li><a href="#coordenacao">Para a coordenação</a></li>{% endif %}
+      {% if user.eh_admin %}<li><a href="#administracao">Para a administração</a></li>{% endif %}
+      <li><a href="#problemas">Se algo der errado</a></li>
+      <li><a href="#dados">Cuidados com os dados</a></li>
+    </ul>
+  </nav>
+
+  <div class="manual__texto">
+    <section class="cartao" id="comecar" aria-labelledby="titulo-comecar">
+      <h2 class="cartao__titulo" id="titulo-comecar">O essencial em 4 passos</h2>
+      <ol class="passos">
+        <li>No SUAP, exporte o <strong>“Boletim de Notas do Diário”</strong> em PDF.</li>
+        <li>Aqui, abra <a href="{% url 'importacoes:enviar' %}">Enviar boletins</a>, escolha o PDF e o bimestre, e envie.</li>
+        <li>Confira as notas que o sistema leu e clique em <strong>Confirmar notas</strong>.</li>
+        <li>Veja a análise nas abas do diário e, se precisar, clique em <strong>Exportar</strong>.</li>
+      </ol>
+    </section>
+
+    <section class="cartao" id="enviar" aria-labelledby="titulo-enviar">
+      <h2 class="cartao__titulo" id="titulo-enviar">Enviar o boletim</h2>
+      <ul class="manual__lista">
+        <li><strong>Bimestre:</strong> escolha até qual bimestre as notas valem. O PDF sempre traz os quatro; as análises usam só até o que você escolher.</li>
+        <li><strong>Vários de uma vez:</strong> dá para escolher vários PDFs ou um arquivo ZIP com eles.</li>
+        <li><strong>PDF escaneado:</strong> funciona, mas demora mais e pode errar algum número. Prefira o PDF original do SUAP.</li>
+        <li><strong>Carômetro da turma (opcional):</strong> com ele, a foto do estudante aparece ao clicar no nome.</li>
+        <li><strong>Diário novo:</strong> não precisa cadastrar nada antes. Curso, disciplina e diário são criados pelos códigos do boletim.</li>
+      </ul>
+    </section>
+
+    <section class="cartao" id="conferir" aria-labelledby="titulo-conferir">
+      <h2 class="cartao__titulo" id="titulo-conferir">Conferir e confirmar</h2>
+      <ul class="manual__lista">
+        <li>Depois da leitura, o envio fica <strong>aguardando confirmação</strong>. Até você confirmar, ele não muda as notas em uso.</li>
+        <li>O sistema refaz as contas do boletim e avisa quando algo não fecha. O aviso não corrige nada: quem decide é você.</li>
+        <li>Leu errado? Clique em <strong>Descartar</strong> e envie de novo.</li>
+        <li>Cada confirmação vira uma <strong>versão</strong>. A que está em uso leva a etiqueta “vigente”; as antigas continuam guardadas em <strong>Histórico</strong>.</li>
+        <li>Nota errada no SUAP: corrija lá, exporte outro PDF e envie. Aqui as notas não são digitadas nem alteradas.</li>
+      </ul>
+    </section>
+
+    <section class="cartao" id="analise" aria-labelledby="titulo-analise">
+      <h2 class="cartao__titulo" id="titulo-analise">Entender a análise</h2>
+      <p>Na aba <strong>Análise e indicadores</strong> do diário:</p>
+      <dl class="manual__termos">
+        <dt>Média</dt><dd>Soma das notas dividida pelo número de estudantes com nota.</dd>
+        <dt>Mediana</dt><dd>A nota do meio: metade da turma está acima dela e metade, abaixo.</dd>
+        <dt>Desvio padrão</dt><dd>O quanto as notas se espalham. Perto de zero, a turma tem notas parecidas.</dd>
+        <dt>“–” no lugar da nota</dt><dd>Nota que ainda não foi lançada. Não conta como zero.</dd>
+        <dt>Alerta do Art. 64</dt><dd>Mais de 30% da turma ficou abaixo de 70 na etapa. O Regimento prevê Conselho de Classe nesse caso.</dd>
+        <dt>Situação projetada</dt><dd>Estimativa pelas regras do Regimento com as notas de agora. A situação oficial é a do SUAP.</dd>
+      </dl>
+      <p>Estudantes cancelados ficam fora das contas.</p>
+    </section>
+
+    <section class="cartao" id="riscos" aria-labelledby="titulo-riscos">
+      <h2 class="cartao__titulo" id="titulo-riscos">Riscos e recomendações</h2>
+      <p>O nível parte da média de cada estudante:</p>
+      <div class="tabela-rolavel">
+        <table class="tabela tabela--compacta">
+          <caption class="so-leitor">Níveis de risco conforme a média</caption>
+          <thead><tr><th scope="col">Média</th><th scope="col">Nível</th></tr></thead>
+          <tbody>
+            <tr><td>80 ou mais</td><td>Adequado</td></tr>
+            <tr><td>de 70 a menos de 80</td><td>Atenção</td></tr>
+            <tr><td>de 40 a menos de 70</td><td>Risco moderado</td></tr>
+            <tr><td>de 30 a menos de 40</td><td>Risco alto</td></tr>
+            <tr><td>abaixo de 30</td><td>Risco crítico</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Muitas faltas, queda brusca e nota faltando só aumentam o nível, nunca diminuem. A coluna “Por quê” mostra os motivos, e as sugestões são apoio: a decisão é sua.</p>
+    </section>
+
+    <section class="cartao" id="comparar" aria-labelledby="titulo-comparar">
+      <h2 class="cartao__titulo" id="titulo-comparar">Turma, estudante e comparação</h2>
+      <ul class="manual__lista">
+        <li><strong>Turma:</strong> clique no nome da turma, dentro do diário, para ver as disciplinas lado a lado.</li>
+        <li><strong>Estudante:</strong> no painel da turma, clique no nome para ver a evolução em cada disciplina.</li>
+        <li><strong>Comparar:</strong> em <a href="{% url 'diarios:comparar' %}">Comparar diários</a>, escolha turmas, disciplinas ou anos.</li>
+      </ul>
+      <p>O professor vê só os próprios diários, também nessas telas.</p>
+    </section>
+
+    <section class="cartao" id="relatorios" aria-labelledby="titulo-relatorios">
+      <h2 class="cartao__titulo" id="titulo-relatorios">Baixar relatórios</h2>
+      <p>O botão <strong>Exportar</strong> aparece no diário, na turma e no estudante. PDF serve para ler e imprimir; Excel e CSV, para planilhas; JSON, para outros sistemas.</p>
+    </section>
+
+    {% if coordena %}
+    <section class="cartao" id="coordenacao" aria-labelledby="titulo-coordenacao">
+      <h2 class="cartao__titulo" id="titulo-coordenacao">Para a coordenação</h2>
+      <ul class="manual__lista">
+        <li><strong>Vincular a turma:</strong> o boletim não diz a turma. Cadastre-a em <a href="{% url 'cadastros:turmas' %}">Turmas</a> e escolha-a em <strong>Editar diário</strong>. Sem isso, o painel da turma fica vazio.</li>
+        <li><strong>Trocar o professor do diário:</strong> também em <strong>Editar diário</strong>.</li>
+        <li><strong>Acompanhar o curso:</strong> o <a href="{% url 'painel' %}">Painel</a> lista as turmas com alertas e estudantes em risco.</li>
+      </ul>
+    </section>
+    {% endif %}
+
+    {% if user.eh_admin %}
+    <section class="cartao" id="administracao" aria-labelledby="titulo-administracao">
+      <h2 class="cartao__titulo" id="titulo-administracao">Para a administração</h2>
+      <ul class="manual__lista">
+        <li><strong>Convidar:</strong> em <a href="{% url 'usuarios:novo' %}">Novo usuário</a>, informe nome, e-mail institucional e perfil. A pessoa recebe um link, que vale {{ convite_horas }} horas, e cria a própria senha.</li>
+        <li><strong>Convite venceu ou não chegou:</strong> abra o usuário e clique em <strong>Reenviar convite</strong>.</li>
+        <li><strong>Coordenador:</strong> depois do convite, vincule a pessoa ao curso em <a href="{% url 'cadastros:cursos' %}">Cursos</a>.</li>
+        <li><strong>Login bloqueado:</strong> abra o usuário e clique em <strong>Desbloquear login</strong>.</li>
+        <li><strong>Saúde do sistema:</strong> o <a href="{% url 'painel' %}">Painel</a> mostra a fila, o espaço e a data do último backup. Problemas também chegam por e-mail.</li>
+        <li><strong>Auditoria:</strong> em <a href="{% url 'auditoria:lista' %}">Auditoria</a>, veja quem fez o quê e quando.</li>
+      </ul>
+    </section>
+    {% endif %}
+
+    <section class="cartao" id="problemas" aria-labelledby="titulo-problemas">
+      <h2 class="cartao__titulo" id="titulo-problemas">Se algo der errado</h2>
+      <dl class="manual__termos">
+        <dt>A página demorou para abrir</dt><dd>Sem visitas, o servidor descansa. O primeiro acesso leva cerca de um minuto; depois fica normal.</dd>
+        <dt>O sistema pediu login de novo</dt><dd>A sessão termina depois de {{ sessao_minutos }} minutos sem uso. Nada do que você enviou se perde.</dd>
+        <dt>“Leitura falhou”</dt><dd>Abra o envio para ver o motivo. O mais comum é o PDF não ser o “Boletim de Notas do Diário”.</dd>
+        <dt>“Diário vinculado a outro professor”</dt><dd>Peça à coordenação do curso para trocar o professor do diário.</dd>
+        <dt>Esqueci a senha</dt><dd>Na tela de entrada, use “Esqueci minha senha”. Se o e-mail não chegar, olhe a caixa de spam.</dd>
+      </dl>
+    </section>
+
+    <section class="cartao" id="dados" aria-labelledby="titulo-dados">
+      <h2 class="cartao__titulo" id="titulo-dados">Cuidados com os dados</h2>
+      <ul class="manual__lista">
+        <li>Notas e fotos são dados pessoais, muitos deles de adolescentes. Use só no trabalho pedagógico.</li>
+        <li>Guarde bem os relatórios baixados: fora daqui, o sistema não controla quem os vê.</li>
+        <li>Não empreste a sua conta. O que é feito nela fica registrado no seu nome.</li>
+        <li>Em computador compartilhado, clique em <strong>Sair</strong> ao terminar.</li>
+      </ul>
+    </section>
+  </div>
+</div>
+{% endblock %}

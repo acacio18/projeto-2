@@ -15,10 +15,13 @@ ATENCAO = {
     TipoEvento.IMPORTACAO_FALHOU,
     TipoEvento.RELATORIO_FALHOU,
     TipoEvento.AUDITORIA_EXPURGADA,
+    TipoEvento.BACKUP_FALHOU,
 }
 ROTULOS = {
     "ate_numero": "Apagados até o nº",
+    "apagados": "Backups antigos apagados",
     "assinatura": "Assinatura do último apagado",
+    "bytes": "Tamanho (bytes)",
     "cliente_api": "Integração",
     "codigo": "Código do último evento",
     "codigo_conferido": "Código conferido",

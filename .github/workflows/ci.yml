@@ -155,7 +155,8 @@ jobs:
             'DJANGO_DEBUG=True',
             'DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1',
             "DATABASE_URL=postgres://suap_v2:$($env:SUAP_DB_SENHA)@localhost:5432/suap_v2",
-            'TESSERACT_CMD=C:\Program Files\Tesseract-OCR\tesseract.exe'
+            'TESSERACT_CMD=C:\Program Files\Tesseract-OCR\tesseract.exe',
+            "BACKUP_POSTGRES_BIN=$(Join-Path $env:POSTGRES_RAIZ 'pgsql\bin')"
           ) | Set-Content -Path .env -Encoding ascii
 
       - name: Cache do Chromium (Playwright)

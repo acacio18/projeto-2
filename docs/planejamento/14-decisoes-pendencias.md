@@ -121,6 +121,15 @@ O usuário pediu que estas quatro pendências fossem resolvidas com base nas inf
 - **HSTS desligado por padrão** até o HTTPS definitivo da E10.
 - **Exceção da CSP:** só a página `/api/` aceita estilo em linha, exigido pelo Swagger UI.
 
+## Decisões da E10 (30/12/2026)
+
+- **PRC-13 (servidor):** o servidor do sistema é o Render, com o banco no Neon. O usuário definiu ("no caso a gente colocou no render"). A instalação em Windows no IFPB, com serviços e proxy próprios, não foi feita; se a instituição pedir, o programa já roda em Windows e o `Dockerfile` serve para Linux.
+- **Backup fora do servidor:** quem copia é o computador do responsável, pelo Agendador de Tarefas. O Render grátis não tem disco nem fica acordado, e mandar os dados para mais uma nuvem ampliaria a exposição. O preço: com o computador desligado não há backup, e por isso o site avisa depois de 3 dias.
+- **Criptografia:** AES-256-GCM, com a chave só no computador e na cópia que o responsável guardar.
+- **Retenção:** 7 dias, 4 semanas e 12 meses, como o plano propunha. A instituição ainda precisa validar (PRC-14).
+- **Alertas por e-mail** aos administradores, pelo mesmo caminho dos convites, sem serviço de monitoramento de terceiros.
+- **HSTS de 1 ano** no Render.
+
 ## Carômetro e fotos dos estudantes (17/12/2026)
 
 - **Pedido do usuário:** enviar o carômetro da turma (PDF padrão do SUAP) junto com os boletins e mostrar a foto do aluno ao clicar no nome.

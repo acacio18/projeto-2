@@ -275,6 +275,24 @@ Q_CLUSTER = {
     "label": "Fila de tarefas",
 }
 
+# --- Backup e monitoramento (E10: IDs 14 e 27) ---------------------------------------------------
+# Pasta dos backups e arquivo da chave que os criptografa, os dois fora do repositório. Sem a chave
+# nenhum backup abre: guarde uma cópia dela em outro lugar.
+BACKUP_PASTA = env("BACKUP_PASTA", default=str(Path.home() / "Backups SUAP V2"))
+BACKUP_CHAVE_ARQUIVO = env("BACKUP_CHAVE_ARQUIVO", default=str(Path.home() / ".suap_v2" / "backup_chave.txt"))
+# Programas do PostgreSQL (pg_dump, pg_restore, initdb), da versão do servidor ou mais nova.
+BACKUP_POSTGRES_BIN = env("BACKUP_POSTGRES_BIN", default=r"C:\Program Files\PostgreSQL\16\bin")
+# Quantos ficam: o mais novo de cada um dos últimos N dias, semanas e meses com backup.
+BACKUP_DIAS = env.int("BACKUP_DIAS", default=7)
+BACKUP_SEMANAS = env.int("BACKUP_SEMANAS", default=4)
+BACKUP_MESES = env.int("BACKUP_MESES", default=12)
+BACKUP_TESTE_A_CADA_DIAS = env.int("BACKUP_TESTE_A_CADA_DIAS", default=7)
+# Dias sem backup até o sistema avisar os administradores (0: não vigia, como no desenvolvimento).
+BACKUP_ALERTA_DIAS = env.int("BACKUP_ALERTA_DIAS", default=0)
+# Tamanho máximo do banco no plano contratado (0: sem limite; vale o espaço livre do disco dos arquivos).
+BANCO_LIMITE_MB = env.int("BANCO_LIMITE_MB", default=0)
+DISCO_MINIMO_MB = env.int("DISCO_MINIMO_MB", default=1024)
+
 # Log do servidor no terminal (no Render, na aba "Logs"), sem e-mails, matrículas, tokens nem links de
 # senha: apps/ops/logs.py troca esses trechos, inclusive nos erros.
 LOGGING = {

@@ -1,0 +1,137 @@
+# Varredura de segurança com o OWASP ZAP (E10) e prova de que a imagem de produção sobe do zero.
+#
+# Tudo descartável, dentro do runner: a imagem do Dockerfile (a mesma do Render), um PostgreSQL 18 vazio (a
+# versão do Neon) e os dados de exemplo, com nomes fictícios. O site de produção não é tocado.
+#
+# 1. varredura passiva, sem login, como um visitante pelo proxy em HTTPS;
+# 2. varredura ativa (com ataques simulados), logado como administrador.
+#
+# Achado de risco alto ou médio sem justificativa em tests/apoio/resumo_zap.py faz a execução falhar.
+name: Varredura ZAP
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/varredura-zap.yml
+      - tests/apoio/resumo_zap.py
+      - Dockerfile
+      - deploy/**
+      - requirements.txt
+      - config/**
+  schedule:
+    - cron: "23 6 1 * *" # todo dia 1º, às 3h23 de Fortaleza
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: zap-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Imagens fixadas pelo resumo (digest); o comentário diz a versão.
+  ZAP: ghcr.io/zaproxy/zaproxy@sha256:fe2488fefce791fb4cb8588a19b0a3b055f50c66fb6fb729e0f91e3a2c9d88d8 # stable, 2.17.1
+  POSTGRES: postgres@sha256:d010eedf02d9fddccef1645e12d6ea4154b2b412606e130bc2149740613fcbc0 # 18.7-bookworm
+
+jobs:
+  zap:
+    name: Imagem de produção e OWASP ZAP
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Construir a imagem e baixar o ZAP e o PostgreSQL
+        run: |
+          docker build --quiet --tag suap-v2 . &
+          construcao=$!
+          docker pull --quiet "${ZAP%% *}" &
+          zap=$!
+          docker pull --quiet "${POSTGRES%% *}"
+          wait "$zap"
+          wait "$construcao"
+
+      - name: Subir o sistema com um banco vazio
+        run: |
+          senha=$(openssl rand -hex 16)
+          echo "::add-mask::$senha"
+          docker network create rede
+          docker run -d --name banco --network rede -e POSTGRES_USER=suap -e POSTGRES_PASSWORD="$senha" "${POSTGRES%% *}"
+          for _ in $(seq 30); do docker exec banco pg_isready -h 127.0.0.1 -U suap && break; sleep 1; done
+          subir() {
+            docker run -d --name "$1" --network rede \
+              -e DATABASE_URL="postgres://suap:$senha@banco:5432/suap" \
+              -e DJANGO_SECRET_KEY="$senha$senha" -e DJANGO_ALLOWED_HOSTS="$1,localhost" \
+              -e DJANGO_EMAIL_BACKEND=django.core.mail.backends.console.EmailBackend \
+              -e API_LIMITE_POR_MINUTO=1000000 -e API_LIMITE_PESADO_POR_MINUTO=1000000 \
+              -e DJANGO_SECURE_SSL_REDIRECT="$2" suap-v2
+          }
+          subir site True
+          # Pronto de verdade: migrações aplicadas, fila viva, Tesseract e espaço.
+          pronto() {
+            docker exec "$1" python -c "import urllib.request as u; print(u.urlopen(u.Request('http://localhost:10000/readyz', headers={'X-Forwarded-Proto': 'https'})).read().decode())"
+          }
+          for _ in $(seq 40); do pronto site && break; sleep 3; done
+          pronto site
+          # O segundo serve à varredura com login: sem o desvio para HTTPS, os formulários aceitam o ZAP.
+          subir interno False
+          for _ in $(seq 40); do pronto interno && break; sleep 3; done
+          pronto interno
+
+      - name: Dados de exemplo e sessão do administrador
+        run: |
+          docker cp tests interno:/app/tests
+          docker exec -i interno python manage.py shell <<'PY'
+          from django.contrib.auth import get_user_model
+          for nome, perfil in (("admin", "ADMIN"), ("professora", "PROFESSOR")):
+              get_user_model().objects.create_user(email=f"{nome}@ifpb.edu.br", nome=nome.title(), password=None, perfil=perfil)
+          PY
+          docker exec interno python manage.py carregar_exemplo --email professora@ifpb.edu.br
+          docker exec -i interno python manage.py shell <<'PY' | tail -n 1 > sessao.txt
+          from django.contrib.auth import BACKEND_SESSION_KEY, HASH_SESSION_KEY, SESSION_KEY, get_user_model
+          from django.contrib.sessions.backends.db import SessionStore
+          admin = get_user_model().objects.get(email="admin@ifpb.edu.br")
+          sessao = SessionStore()
+          sessao[SESSION_KEY] = str(admin.pk)
+          sessao[BACKEND_SESSION_KEY] = "django.contrib.auth.backends.ModelBackend"
+          sessao[HASH_SESSION_KEY] = admin.get_session_auth_hash()
+          sessao.create()
+          print(sessao.session_key)
+          PY
+          test "$(wc -c < sessao.txt)" -gt 20
+
+      - name: ZAP
+        run: |
+          mkdir -m 777 saida
+          cabecalho() { # número, nome e valor de um cabeçalho posto em todo pedido
+            echo "-config replacer.full_list($1).description=$2 -config replacer.full_list($1).enabled=true -config replacer.full_list($1).matchtype=REQ_HEADER -config replacer.full_list($1).matchstr=$2 -config replacer.full_list($1).regex=false -config replacer.full_list($1).replacement=$3"
+          }
+          fora() { # endereço que a varredura não visita
+            echo "-config globalexcludeurl.url_list.url($1).regex=$2 -config globalexcludeurl.url_list.url($1).description=$2 -config globalexcludeurl.url_list.url($1).enabled=true"
+          }
+          zap() { docker run --rm --network rede -v "$PWD/saida:/zap/wrk:rw" "${ZAP%% *}" "$@"; }
+          csrf=$(openssl rand -hex 16)
+          sessao=$(tr -d '\r\n' < sessao.txt)
+          echo "::add-mask::$sessao"
+          zap zap-baseline.py -I -m 2 -t http://site:10000/entrar/ -J visitante.json \
+            -z "$(cabecalho 0 X-Forwarded-Proto https)" > saida/visitante.log 2>&1 &
+          visitante=$!
+          # Fora: sair (derrubaria a sessão da varredura) e desativar usuários.
+          zap zap-full-scan.py -I -m 3 -t http://interno:10000/painel/ -J administrador.json \
+            -z "$(cabecalho 0 Cookie "sessionid=$sessao;csrftoken=$csrf") $(cabecalho 1 X-CSRFToken "$csrf") $(fora 0 '.*/sair/.*') $(fora 1 '.*/desativar/.*') -config scanner.maxScanDurationInMins=15" \
+            > saida/administrador.log 2>&1 || true
+          wait "$visitante" || true
+
+      - name: Resultado
+        if: always()
+        run: |
+          tail -n 15 saida/*.log
+          docker logs interno 2>&1 | grep -c "Internal Server Error" || true
+          python3 tests/apoio/resumo_zap.py saida/visitante.json saida/administrador.json
+          erros=$(docker logs interno 2>&1 | grep "Internal Server Error" | sort | uniq -c | sort -rn | head -n 5 | tr '\n' ';')
+          if [ -n "$erros" ]; then echo "::error title=Erros 500 durante a varredura::$erros"; exit 1; fi

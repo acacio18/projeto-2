@@ -4,13 +4,16 @@ from django.apps import AppConfig
 from django.db.models.signals import post_migrate
 
 ROTINA = "rotina-diaria-de-seguranca"
+SINAL = "sinal-de-vida-da-fila"
 HORA_DA_ROTINA = time(3, 0)
 
 
 def agendar_rotina(sender, **kwargs):
-    """Deixa a rotina diária na agenda da fila. Roda depois do ``migrate`` e não duplica."""
+    """Deixa a rotina diária e o sinal de vida na agenda da fila. Roda depois do ``migrate`` e não duplica."""
     from django.utils import timezone
     from django_q.models import Schedule
+
+    from apps.ops.prontidao import INTERVALO_DO_SINAL
 
     amanha = timezone.localdate() + timedelta(days=1)
     Schedule.objects.get_or_create(
@@ -19,6 +22,15 @@ def agendar_rotina(sender, **kwargs):
             "func": "apps.ops.rotina.diaria",
             "schedule_type": Schedule.DAILY,
             "next_run": timezone.make_aware(datetime.combine(amanha, HORA_DA_ROTINA)),
+        },
+    )
+    Schedule.objects.get_or_create(
+        name=SINAL,
+        defaults={
+            "func": "apps.ops.prontidao.dar_sinal",
+            "schedule_type": Schedule.MINUTES,
+            "minutes": INTERVALO_DO_SINAL,
+            "next_run": timezone.now(),
         },
     )
 

@@ -143,7 +143,12 @@ def test_painel_do_admin_mostra_uso_e_saude(client, escola):
     resposta = _html(client, AdminFactory(), reverse("painel"))
     administracao = resposta.context["administracao"]
     assert administracao["importacoes"]["confirmadas"] == 5
-    assert [s["nome"] for s in administracao["saude"]] == ["Banco de dados", "Tesseract (OCR em português)"]
+    assert [s["nome"] for s in administracao["saude"]] == [
+        "Banco de dados",
+        "Tesseract (OCR em português)",
+        "Fila de leitura dos boletins",
+        "Espaço para dados",
+    ]
     assert "Uso e funcionamento do sistema" in resposta.content.decode()
 
 

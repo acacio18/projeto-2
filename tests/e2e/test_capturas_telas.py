@@ -403,3 +403,25 @@ def test_captura_do_limite_de_tentativas(page, live_server, settings):
     expect(page.get_by_role("heading", level=1)).to_have_text("Muitas tentativas de entrar")
     for largura, tema in [(1440, "claro"), (1440, "escuro"), (375, "claro")]:
         _foto(page, "79-limite-de-tentativas", largura, tema)
+
+
+def test_capturas_da_operacao(page, live_server, settings):
+    """E10: ajuda de cada perfil e a saúde do sistema no painel do administrador."""
+    from apps.auditoria.models import TipoEvento
+    from apps.auditoria.registro import registrar
+    from apps.ops import prontidao
+    from tests.e2e.test_paineis_navegador import _entrar as entrar_no_painel
+
+    base = live_server.url
+    AdminFactory(email="ada.admin@ifpb.edu.br", nome="Ada Lovelace")
+    page.goto(f"{base}/entrar/")
+    entrar_no_painel(page, base, "ada.admin@ifpb.edu.br")
+    page.goto(f"{base}/ajuda/")
+    for largura, tema in [(1440, "claro"), (1440, "escuro"), (768, "claro"), (375, "claro"), (375, "escuro")]:
+        _foto(page, "80-ajuda", largura, tema)
+    prontidao.dar_sinal()
+    registrar(TipoEvento.BACKUP_CONCLUIDO, arquivo="suap-v2_2026-12-30_123000.backup")
+    settings.BACKUP_ALERTA_DIAS = 3
+    page.goto(f"{base}/painel/")
+    for largura, tema in [(1440, "claro"), (375, "claro")]:
+        _foto(page, "81-painel-saude", largura, tema)

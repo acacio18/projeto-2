@@ -25,6 +25,7 @@ from apps.importacao import servicos as versoes
 from apps.importacao import tarefas as importacao
 from apps.importacao.models import Importacao
 from apps.notas.servicos import definir_parametro
+from apps.ops.backup import servicos as backup
 from apps.relatorios import tarefas as relatorios
 from apps.relatorios.models import RelatorioNaFila
 from tests.apoio import boletins_simulados as simulados
@@ -212,6 +213,17 @@ def _usuario(x, rota, **alvo):
     )
 
 
+def _backup(x):
+    x.settings.BACKUP_PASTA = str(x.pasta / "backups")
+    x.settings.BACKUP_CHAVE_ARQUIVO = str(x.pasta / "chave.txt")
+    return backup.fazer
+
+
+def _teste_de_backup(x):
+    _backup(x)()
+    return backup.verificar_restauracao
+
+
 CENARIOS = {
     T.LOGIN_SUCESSO: lambda x: _entrar(x, ProfessorFactory().email, SENHA_PADRAO),
     T.LOGIN_FALHA: lambda x: _entrar(x, ProfessorFactory().email, "errada"),
@@ -276,6 +288,9 @@ CENARIOS = {
     T.AUDITORIA_EXPORTADA: lambda x: _postar(x, AdminFactory(), "auditoria:exportar"),
     T.AUDITORIA_VERIFICADA: lambda x: _postar(x, AdminFactory(), "auditoria:integridade"),
     T.AUDITORIA_EXPURGADA: _expurgo,
+    T.BACKUP_CONCLUIDO: _backup,
+    T.BACKUP_TESTADO: _teste_de_backup,
+    T.BACKUP_FALHOU: lambda x: lambda: backup.registrar_falha(OSError("disco cheio")),
 }
 # Eventos que a mesma operação gera de propósito, além do principal.
 JUNTO = {
@@ -304,6 +319,7 @@ def test_cada_operacao_gera_um_evento(x, tipo):
     evento = next(e for e in novos if e.tipo == tipo)
     sem_pessoa = {T.LOGIN_FALHA, T.CONTA_BLOQUEADA, T.LIMITE_ATINGIDO, T.SENHA_REDEFINICAO_PEDIDA}
     sem_pessoa |= {T.TOKEN_API_RECUSADO, T.AUDITORIA_EXPURGADA}
+    sem_pessoa |= {T.BACKUP_CONCLUIDO, T.BACKUP_TESTADO, T.BACKUP_FALHOU}
     assert (evento.usuario is None) == (tipo in sem_pessoa)
 
 

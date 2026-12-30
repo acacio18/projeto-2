@@ -1,4 +1,4 @@
-"""Arquivos guardados no banco, para servidores sem disco permanente (ver ``armazenamento.py``)."""
+"""Arquivos guardados no banco (ver ``armazenamento.py``) e sinal de vida da fila (``prontidao.py``)."""
 
 from django.db import models
 
@@ -14,6 +14,20 @@ class ArquivoGuardado(models.Model):
     class Meta:
         verbose_name = "arquivo guardado no banco"
         verbose_name_plural = "arquivos guardados no banco"
+
+    def __str__(self):
+        return self.nome
+
+
+class SinalDeVida(models.Model):
+    """Última vez que a fila rodou uma tarefa: gravado por uma tarefa agendada a cada poucos minutos."""
+
+    nome = models.CharField("nome", max_length=40, primary_key=True)
+    momento = models.DateTimeField("momento")
+
+    class Meta:
+        verbose_name = "sinal de vida"
+        verbose_name_plural = "sinais de vida"
 
     def __str__(self):
         return self.nome

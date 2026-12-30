@@ -2146,3 +2146,69 @@ ul.grade-cartoes {
 .detalhes code {
   overflow-wrap: anywhere;
 }
+
+/* ---------- Ajuda (E10): sumário ao lado do texto ---------- */
+.manual {
+  display: grid;
+  gap: var(--espaco-4);
+  align-items: start;
+}
+.manual > * {
+  min-width: 0;
+}
+.manual .cartao {
+  margin: 0;
+  /* O cabeçalho é fixo: sem esta folga ele cobriria o título ao seguir um link do sumário. */
+  scroll-margin-top: 5.5rem;
+}
+.manual__texto .cartao > :is(ul, dl, .tabela-rolavel) + p {
+  margin-top: var(--espaco-3);
+}
+.manual__texto .cartao > :last-child {
+  margin-bottom: 0;
+}
+.manual__sumario ul,
+.manual__lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.manual__sumario a {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+.manual__texto {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+  max-width: 48rem;
+}
+.manual__lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+  padding-left: var(--espaco-5);
+  list-style: disc;
+}
+.manual__termos {
+  margin: 0;
+}
+.manual__termos dt {
+  font-weight: 600;
+}
+.manual__termos dd {
+  margin: 0 0 var(--espaco-3);
+}
+.manual__termos dd:last-child {
+  margin-bottom: 0;
+}
+@media (min-width: 1024px) {
+  .manual {
+    grid-template-columns: 17rem minmax(0, 1fr);
+  }
+  .manual__sumario {
+    position: sticky;
+    top: 5.5rem;
+  }
+}

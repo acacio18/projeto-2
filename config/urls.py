@@ -3,12 +3,13 @@
 from django.urls import include, path
 
 from apps.academico.views_fotos import foto
-from apps.ops.views import healthz
+from apps.ops.views import healthz, readyz
 from apps.paineis import views as paineis
 
 urlpatterns = [
     path("", paineis.inicio, name="inicio"),
     path("painel/", paineis.painel, name="painel"),
+    path("ajuda/", paineis.ajuda, name="ajuda"),
     path("", include("apps.contas.urls")),
     path("usuarios/", include("apps.contas.urls_usuarios")),
     path("diarios/", include("apps.academico.urls_diarios")),
@@ -21,4 +22,5 @@ urlpatterns = [
     path("cadastros/integracoes/", include("apps.api.urls_integracoes")),
     path("", include("apps.paineis.urls")),
     path("healthz", healthz, name="healthz"),
+    path("readyz", readyz, name="readyz"),
 ]

@@ -14,6 +14,7 @@
       <a class="navegacao__link" href="{% url 'usuarios:lista' %}"{% if secao == 'usuarios' %} aria-current="page"{% endif %}>{% icone "users" %}Usuários</a>
       <a class="navegacao__link" href="{% url 'auditoria:lista' %}"{% if secao == 'auditoria' %} aria-current="page"{% endif %}>{% icone "shield-check" %}Auditoria</a>
       {% endif %}
+      <a class="navegacao__link navegacao__link--recolhido" href="{% url 'ajuda' %}"{% if secao == 'ajuda' %} aria-current="page"{% endif %}>{% icone "circle-question-mark" %}Ajuda</a>
       <a class="navegacao__link navegacao__link--recolhido" href="{% url 'contas:alterar_senha' %}"{% if request.resolver_match.url_name == 'alterar_senha' %} aria-current="page"{% endif %}>{% icone "key-round" %}Alterar senha</a>
     </nav>
     {% endwith %}
@@ -22,6 +23,7 @@
         <span>{{ user.nome }}</span>
         <span class="usuario-atual__perfil">{{ user.get_perfil_display }}</span>
       </div>
+      <a class="botao botao--discreto botao--icone so-largo" href="{% url 'ajuda' %}" aria-label="Ajuda" title="Ajuda">{% icone "circle-question-mark" %}</a>
       <a class="botao botao--discreto botao--icone so-largo" href="{% url 'contas:alterar_senha' %}" aria-label="Alterar senha" title="Alterar senha">{% icone "key-round" %}</a>
       <button type="button" class="botao botao--discreto botao--icone" data-alternar-tema aria-pressed="false" aria-label="Alternar tema claro ou escuro">
         {% icone "moon" %}

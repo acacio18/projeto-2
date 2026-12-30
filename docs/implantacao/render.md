@@ -1,15 +1,16 @@
-# Servidor de testes no Render (plano grátis)
+# Servidor de produção no Render (plano grátis)
 
 Pedido do usuário em 23/12/2026: deixar o SUAP V2 num servidor grátis, para professores convidados
-testarem pelo navegador. Isso adianta uma parte da E10 (implantação), sem substituí-la: a implantação
-definitiva no IFPB continua no plano (Windows, Waitress e serviços).
+testarem pelo navegador. Na E10 (30/12/2026) o usuário definiu que este é o servidor do sistema (PRC-13).
+Este guia diz como o servidor é montado; o dia a dia (atualizar, voltar versão, backup, restauração,
+incidentes) está em `operacao.md`.
 
 ## Como fica
 
 | Parte | Onde | Por quê |
 |---|---|---|
-| Site e fila de leitura | Render, *web service* grátis, região Virginia, imagem Docker (`Dockerfile`) | O Render recria a imagem a cada `git push` na `main` |
-| Banco PostgreSQL | Neon, plano grátis, região AWS US East (N. Virginia) | O PostgreSQL grátis do Render é apagado em 30 dias; o Neon não expira. A mesma região do Render evita atraso em cada consulta |
+| Site e fila de leitura | Render, *web service* grátis, região Virginia, imagem Docker (`Dockerfile`) | O Render monta a imagem a partir da `main` |
+| Banco PostgreSQL | Neon, plano grátis, região AWS São Paulo, PostgreSQL 18 | O PostgreSQL grátis do Render é apagado em 30 dias; o Neon não expira. O banco fica longe do site (Virginia), por isso as telas fazem poucas consultas |
 | PDFs e fotos | Dentro do banco (`apps/ops/armazenamento.py`) | O disco do Render grátis é apagado a cada reinício |
 | E-mail | Apps Script do Google (`docs/implantacao/enviar-email.gs`) | O Render grátis bloqueia as portas de SMTP |
 | OCR | Tesseract com `por`, instalado na imagem | O mesmo leitor do computador local |
@@ -55,6 +56,6 @@ manda o sistema ler esse cabeçalho; o endereço da conexão é o de uma máquin
 
 ## Atualizações
 
-Cada `git push` na `main` gera uma nova imagem e troca o serviço sozinho. As migrações rodam no início.
+O *deploy* automático não funciona neste serviço: use `scripts\implantar.ps1` (`operacao.md`, seção 2). As migrações rodam no início.
 O estado do serviço e do último *deploy* pode ser consultado pela API do Render com a chave guardada
 (`GET https://api.render.com/v1/services/<id>/deploys`).

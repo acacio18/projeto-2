@@ -1,4 +1,4 @@
-"""Rotina diária de segurança: confere a auditoria e apaga o que venceu.
+"""Rotina diária: confere a auditoria, apaga o que venceu e avisa os administradores do que está errado.
 
 Roda na fila (``apps/ops/apps.py`` agenda). O log do servidor recebe o código do último evento: é uma
 cópia fora do banco, que denuncia quem apagar os eventos mais recentes.
@@ -13,6 +13,7 @@ from django.contrib.sessions.models import Session
 from django.utils import timezone
 
 from apps.auditoria import guarda, servicos
+from apps.ops import alertas
 
 registro = logging.getLogger(__name__)
 
@@ -39,9 +40,10 @@ def diaria() -> dict:
             " ".join(resultado.problemas[:5]),
         )
     # Com a trilha adulterada nada é expurgado: apagar o começo dela esconderia parte da prova.
-    return {
+    feito = {
         "auditoria_integra": resultado.integra,
         "eventos_expurgados": guarda.expurgar() if resultado.integra else 0,
         "sessoes_apagadas": Session.objects.filter(expire_date__lt=timezone.now()).delete()[0],
         "acessos_apagados": apagar_acessos_antigos(),
     }
+    return feito | {"alertas": alertas.avisar()}

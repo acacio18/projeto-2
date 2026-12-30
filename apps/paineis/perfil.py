@@ -20,7 +20,7 @@ from apps.auditoria.servicos import ultima_verificacao
 from apps.contas import escopo
 from apps.contas.models import Perfil
 from apps.importacao.models import Importacao, StatusImportacao
-from apps.ops import saude
+from apps.ops import alertas, prontidao
 from apps.paineis.comum import NIVEIS_DE_RISCO_ALTO, atualizado_em, com_versao_vigente
 from dominio.estatistica import descritiva
 
@@ -149,7 +149,7 @@ def _administracao() -> dict:
         coordenadores=Count("pk", filter=Q(is_active=True, perfil=Perfil.COORDENADOR)),
         convites=Count("pk", filter=Q(is_active=True, password__startswith=UNUSABLE_PASSWORD_PREFIX)),
     )
-    verificacoes = saude.verificar()
+    verificacoes = prontidao.verificar()
     ultima_conferencia = ultima_verificacao()
     return {
         "usuarios": usuarios,
@@ -172,7 +172,10 @@ def _administracao() -> dict:
         "saude": [
             {"nome": "Banco de dados", "ok": verificacoes["banco"]},
             {"nome": "Tesseract (OCR em português)", "ok": verificacoes["tesseract_por"]},
+            {"nome": "Fila de leitura dos boletins", "ok": verificacoes["fila"]},
+            {"nome": "Espaço para dados", "ok": verificacoes["espaco"]},
         ],
+        "backup": {"momento": alertas.ultimo_backup(), "em_dia": alertas.backup_em_dia()},
         "auditoria": ultima_conferencia.detalhes.get("integra", False) if ultima_conferencia else None,
     }
 

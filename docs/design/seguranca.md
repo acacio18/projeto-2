@@ -4,7 +4,7 @@ Para quem mantém o sistema e para quem vai avaliar a implantação no IFPB. Reg
 
 ## 1. Auditoria (ID 13)
 
-**O que fica registrado:** 38 tipos de evento, em 7 grupos.
+**O que fica registrado:** 41 tipos de evento, em 8 grupos.
 
 | Grupo | Eventos |
 |---|---|
@@ -15,6 +15,7 @@ Para quem mantém o sistema e para quem vai avaliar a implantação no IFPB. Reg
 | Relatórios | gerado, baixado, falha |
 | API | credencial criada, usada (um evento por hora, por endereço) e revogada; token recusado |
 | Auditoria | conferida, exportada, eventos apagados pelo prazo |
+| Backup | feito, restauração testada, falha |
 
 **O que não fica registrado:** abrir telas e consultar pela API (só o uso da credencial aparece). É uma decisão que a instituição pode rever.
 
@@ -28,7 +29,7 @@ Para quem mantém o sistema e para quem vai avaliar a implantação no IFPB. Reg
 
 **Limites:**
 
-- Apagar **só os últimos** eventos não quebra a sequência. Isso só aparece comparando com um código anotado antes, que sai na tela, no CSV e no log do servidor. Vale guardar um de vez em quando.
+- Apagar **só os últimos** eventos não quebra a sequência. Isso só aparece comparando com um código anotado antes, que sai na tela, no CSV e no log do servidor. O backup diário faz essa comparação sozinho desde a E10: cada um confere o código anotado no anterior.
 - Quem tiver o banco **e** a chave consegue forjar a trilha. Por isso os dois não devem ficar com a mesma pessoa.
 - Trocar a chave faz a conferência acusar todos os eventos antigos.
 
@@ -45,6 +46,7 @@ Nenhum documento do projeto fixa prazos. A coluna "Hoje" é o que o sistema faz;
 | Notas, faltas e versões | Guardadas sem prazo, porque o histórico entre anos depende delas | **decidir** |
 | PDFs dos boletins | Guardados sem prazo | **decidir** |
 | Fotos do carômetro | Guardadas até chegar outra da mesma matrícula | **decidir** (dado de adolescente, LGPD Art. 14) |
+| Backups | Criptografados, no computador do responsável: 7 dias, 4 semanas e 12 meses. Um dado apagado do sistema ainda fica neles por até 12 meses | **decidir** |
 | Log do servidor | Fora do sistema (terminal ou painel do Render), sem e-mail, matrícula, token nem link de senha | conforme o servidor |
 
 O sistema não guarda CPF, endereço, telefone nem dado de saúde.
@@ -53,15 +55,15 @@ O sistema não guarda CPF, endereço, telefone nem dado de saúde.
 
 | Risco | Situação | Como, e onde está a prova |
 |---|---|---|
-| A01 Quebra de controle de acesso | OK | Política única em `escopo.py`. Matriz de 58 telas e 11 ações por 6 tipos de pessoa (`tests/test_matriz_de_acesso.py`) e das operações da API (`tests/api/test_contrato.py`). Registro alheio responde 404, igual a um inexistente |
-| A02 Falhas criptográficas | OK, com exceção | Senhas em Argon2, token da API só como SHA-256, HTTPS obrigatório em produção, cookies seguros. Exceção: HSTS desligado por padrão até o HTTPS definitivo (E10); no Render, 1 dia |
+| A01 Quebra de controle de acesso | OK | Política única em `escopo.py`. Matriz de 60 telas e 11 ações por 6 tipos de pessoa (`tests/test_matriz_de_acesso.py`) e das operações da API (`tests/api/test_contrato.py`). Registro alheio responde 404, igual a um inexistente |
+| A02 Falhas criptográficas | OK | Senhas em Argon2, token da API só como SHA-256, HTTPS obrigatório em produção, cookies seguros. HSTS de 1 ano no Render; na configuração genérica (`prod.py`) ele vem desligado, para ser ligado com o HTTPS do servidor. Backups em AES-256-GCM |
 | A03 Injeção | OK | Só ORM e SQL com parâmetros; escape automático nos templates; CSP sem código em linha; CSV e Excel protegidos contra fórmula |
 | A04 Projeto inseguro | OK | Limites por conta, por IP e por e-mail; notas só valem depois de conferidas; versões imutáveis |
 | A05 Configuração insegura | OK, com exceção | `DEBUG` desligado; CSP e demais cabeçalhos em toda resposta. Exceção: a página `/api/` aceita estilo em linha, que o Swagger UI exige (script em linha, não) |
 | A06 Componentes vulneráveis | OK, com exceção | pip-audit a cada push. Exceção antiga e justificada: Pillow GHSA-rr9w-vmjp-9cg9 |
 | A07 Falhas de autenticação | OK | Bloqueio após 5 falhas; limite por IP; sessão expira em 30 minutos sem uso e troca de número no login; "Esqueci a senha" não revela quem tem conta, nem pelo tempo de resposta |
 | A08 Falhas de integridade | OK | Dependências com versão fixa; actions da CI fixadas por SHA; trilha assinada |
-| A09 Falhas de registro e monitoramento | OK, com limite | Catálogo acima, conferência diária e aviso no painel. Não há aviso por e-mail |
+| A09 Falhas de registro e monitoramento | OK | Catálogo acima, conferência diária, aviso no painel e por e-mail aos administradores (`apps/ops/alertas.py`) |
 | A10 SSRF | OK | O sistema não busca endereços informados por usuários |
 
 **Envio de arquivos:** o conteúdo é verificado (não só a extensão), com limite de tamanho, de páginas e de conteúdo do ZIP. Os arquivos ficam fora da pasta pública. O servidor recusa envios acima de 110 MB.

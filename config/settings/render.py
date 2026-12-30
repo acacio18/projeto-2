@@ -18,8 +18,8 @@ if HOST_DO_RENDER:
     ALLOWED_HOSTS = [*ALLOWED_HOSTS, HOST_DO_RENDER]
 CSRF_TRUSTED_ORIGINS = [f"https://{host}" for host in ALLOWED_HOSTS]
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
-# No Render o site só existe em HTTPS (o domínio onrender.com já está na lista de pré-carga do HSTS).
-SECURE_HSTS_SECONDS = env.int("DJANGO_SECURE_HSTS_SECONDS", default=86400)
+# No Render o site só existe em HTTPS (o domínio onrender.com já está na lista de pré-carga do HSTS): 1 ano.
+SECURE_HSTS_SECONDS = env.int("DJANGO_SECURE_HSTS_SECONDS", default=31536000)
 
 ENDERECO_PUBLICO = env("DJANGO_ENDERECO_PUBLICO", default=env("RENDER_EXTERNAL_URL", default="")).rstrip("/")
 
@@ -48,3 +48,7 @@ DATABASES["default"]["CONN_MAX_AGE"] = env.int("DJANGO_CONN_MAX_AGE", default=60
 DATABASES["default"]["CONN_HEALTH_CHECKS"] = True  # noqa: F405
 
 Q_CLUSTER = {**Q_CLUSTER, "workers": env.int("FILA_PROCESSOS", default=1)}
+
+# Limite do plano grátis do Neon e vigia do backup, que roda fora do servidor (docs/implantacao/operacao.md).
+BANCO_LIMITE_MB = env.int("BANCO_LIMITE_MB", default=512)
+BACKUP_ALERTA_DIAS = env.int("BACKUP_ALERTA_DIAS", default=3)

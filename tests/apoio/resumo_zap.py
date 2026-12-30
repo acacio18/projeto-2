@@ -1,0 +1,55 @@
+"""Resume os relatórios JSON do OWASP ZAP em anotações do GitHub e decide se a varredura passou.
+
+Uso (em .github/workflows/varredura-zap.yml): python3 tests/apoio/resumo_zap.py <relatorio.json>...
+Sai com código 1 se houver achado médio ou alto que não esteja em ``ACEITOS``, se um relatório faltar ou
+se a varredura não tiver chegado às telas de quem está logado.
+"""
+
+import json
+import sys
+from pathlib import Path
+
+RISCOS = {"3": "ALTO", "2": "médio", "1": "baixo", "0": "informativo"}
+# Achados médios aceitos: número da regra do ZAP e o motivo.
+ACEITOS: dict[str, str] = {}
+SO_COM_LOGIN = "/usuarios/"
+
+
+def achados(relatorio: dict) -> list[dict]:
+    return [alerta for site in relatorio.get("site", []) for alerta in site.get("alerts", [])]
+
+
+def recusados(alertas: list[dict]) -> list[dict]:
+    return [a for a in alertas if a["riskcode"] in ("2", "3") and a["pluginid"] not in ACEITOS]
+
+
+def linha(alerta: dict) -> str:
+    exemplos = ", ".join(sorted({i["uri"] for i in alerta.get("instances", [])})[:2])
+    risco, regra = RISCOS[alerta["riskcode"]], alerta["pluginid"]
+    return f"{risco}: {alerta['name']} (regra {regra}, {alerta['count']}x) {exemplos}"
+
+
+def principal(arquivos: list[str]) -> int:
+    ruim = False
+    for nome in arquivos:
+        caminho = Path(nome)
+        if not caminho.is_file():
+            print(f"::error title=ZAP::{caminho.name} não foi gerado")
+            ruim = True
+            continue
+        texto = caminho.read_text(encoding="utf-8")
+        alertas = sorted(achados(json.loads(texto)), key=lambda a: a["riskcode"], reverse=True)
+        falhou = bool(recusados(alertas))
+        if caminho.stem == "administrador" and SO_COM_LOGIN not in texto:
+            alertas.insert(
+                0, {"riskcode": "3", "name": "a varredura não entrou", "pluginid": "-", "count": "1"}
+            )
+            falhou = True
+        corpo = "%0A".join(linha(a).replace("%", "%25") for a in alertas) or "nenhum achado"
+        print(f"::{'error' if falhou else 'notice'} title=ZAP {caminho.stem}::{corpo}")
+        ruim |= falhou
+    return int(ruim)
+
+
+if __name__ == "__main__":
+    sys.exit(principal(sys.argv[1:]))

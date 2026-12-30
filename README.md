@@ -46,7 +46,7 @@ Em desenvolvimento. Etapas concluídas:
 
 - **E9, segurança e auditoria:** o administrador vê em **Auditoria** quem fez o quê, quando e de onde, filtra e exporta. Os eventos são assinados em sequência, e a conferência mostra se alguém mexeu neles direto no banco. Há também limites de tentativas por rede e uma política de conteúdo que barra código estranho nas páginas.
 
-Próxima: E10 (produção).
+- **E10, produção:** o sistema está no ar em https://suap-v2.onrender.com, só para convidados. Há backup diário criptografado com teste de restauração, aviso por e-mail quando algo vai mal e uma página de **Ajuda** (botão "?"). O dia a dia de quem cuida do servidor está no [guia de operação](docs/implantacao/operacao.md). Falta a [homologação com professores](docs/homologacao/README.md).
 
 ## Documentação
 

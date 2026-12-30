@@ -56,6 +56,9 @@ class TipoEvento(models.TextChoices):
     AUDITORIA_EXPORTADA = "AUDITORIA_EXPORTADA", "Auditoria exportada"
     AUDITORIA_VERIFICADA = "AUDITORIA_VERIFICADA", "Integridade da auditoria verificada"
     AUDITORIA_EXPURGADA = "AUDITORIA_EXPURGADA", "Eventos antigos apagados pelo prazo de guarda"
+    BACKUP_CONCLUIDO = "BACKUP_CONCLUIDO", "Backup feito"
+    BACKUP_TESTADO = "BACKUP_TESTADO", "Restauração do backup testada"
+    BACKUP_FALHOU = "BACKUP_FALHOU", "Backup falhou"
 
 
 class EventosQuerySet(models.QuerySet):
