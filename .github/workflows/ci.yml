@@ -198,7 +198,7 @@ jobs:
           $linhas += ((& 'C:\Program Files\Tesseract-OCR\tesseract.exe' --version) | Select-Object -First 1)
           $log = Join-Path $env:RUNNER_TEMP 'test.log'
           if (Test-Path $log) {
-            $linhas += (Select-String -Path $log -Pattern '\d+ (passed|failed)|^TOTAL' | ForEach-Object { $_.Line.Trim(' =') })
+            $linhas += (Select-String -Path $log -Pattern '\d+ (passed|failed)|^TOTAL|^(FAILED|ERROR) ' | ForEach-Object { $_.Line.Trim(' =') })
           } else {
             $linhas += 'test.ps1 nao chegou a rodar'
           }

@@ -235,7 +235,7 @@ def verificar_restauracao(arquivo: Path | None = None) -> dict:
     arquivo = arquivo or next(iter(existentes().values()), None)
     if arquivo is None:
         raise ErroDeBackup("Não há backup para testar.")
-    with _aberto(arquivo) as (trabalho, manifesto), postgres.servidor_temporario(trabalho) as conexao:
+    with _aberto(arquivo) as (trabalho, manifesto), postgres.servidor_temporario() as conexao:
         diferentes = _restaurar_e_comparar(trabalho, manifesto, conexao)
     if diferentes:
         raise ErroDeBackup(f"A restauração de {arquivo.name} não é igual ao original: {diferentes[0]}")

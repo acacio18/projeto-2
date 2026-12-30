@@ -7,8 +7,11 @@ variável de ambiente do processo, nunca na linha de comando (que outros program
 
 import os
 import re
+import shutil
 import socket
 import subprocess  # nosec B404 # programas do PostgreSQL, com comandos fixos
+import tempfile
+import uuid
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -113,20 +116,26 @@ def _porta_livre() -> int:
 
 
 @contextmanager
-def servidor_temporario(pasta: Path):
+def servidor_temporario():
     """Um PostgreSQL vazio, só neste computador, que some no fim: o "ambiente limpo" do teste."""
-    dados, porta = pasta / "servidor", _porta_livre()
-    executar("initdb", "-D", str(dados), "-U", "teste", "-A", "trust", "-E", "UTF8", "--no-locale", "-N")
-    opcoes = f"-p {porta} -c listen_addresses=127.0.0.1 -c fsync=off -c unix_socket_directories="
-    registro = pasta / "servidor.log"
-    # O servidor herdaria a saída do comando e a manteria aberta: por isso ela vai para o nada.
-    executar(
-        "pg_ctl", "start", "-w", "-D", str(dados), "-l", str(registro), "-o", opcoes, saida=subprocess.DEVNULL
-    )
+    # Path.mkdir, e não tempfile: no Windows, a pasta do tempfile só abre para o grupo de administradores
+    # quando quem roda é um deles, e o PostgreSQL abre mão desse grupo ao iniciar.
+    pasta = Path(tempfile.gettempdir()) / f"suap-servidor-{uuid.uuid4().hex}"
+    pasta.mkdir()
+    dados, porta = str(pasta / "dados"), _porta_livre()
     try:
-        conexao = make_conninfo("", host="127.0.0.1", port=porta, user="teste", dbname="postgres")
-        with psycopg.connect(conexao, autocommit=True) as banco:
-            banco.execute("CREATE DATABASE restaurado")
-        yield make_conninfo(conexao, dbname="restaurado")
+        executar("initdb", "-D", dados, "-U", "teste", "-A", "trust", "-E", "UTF8", "--no-locale", "-N")
+        opcoes = f"-p {porta} -c listen_addresses=127.0.0.1 -c fsync=off -c unix_socket_directories="
+        registro = str(pasta / "servidor.log")
+        # O servidor herdaria a saída do comando e a manteria aberta: por isso ela vai para o nada.
+        nada = {"saida": subprocess.DEVNULL}
+        executar("pg_ctl", "start", "-w", "-D", dados, "-l", registro, "-o", opcoes, **nada)
+        try:
+            conexao = make_conninfo("", host="127.0.0.1", port=porta, user="teste", dbname="postgres")
+            with psycopg.connect(conexao, autocommit=True) as banco:
+                banco.execute("CREATE DATABASE restaurado")
+            yield make_conninfo(conexao, dbname="restaurado")
+        finally:
+            executar("pg_ctl", "stop", "-w", "-m", "immediate", "-D", dados, **nada)
     finally:
-        executar("pg_ctl", "stop", "-w", "-m", "immediate", "-D", str(dados), saida=subprocess.DEVNULL)
+        shutil.rmtree(pasta)  # tem dados pessoais restaurados: não pode sobrar
