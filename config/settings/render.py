@@ -28,10 +28,11 @@ ENDERECO_PUBLICO = env("DJANGO_ENDERECO_PUBLICO", default=env("RENDER_EXTERNAL_U
 CABECALHO_DO_IP = "HTTP_CF_CONNECTING_IP"
 
 MIDDLEWARE = [
-    MIDDLEWARE[0],  # SecurityMiddleware
+    *MIDDLEWARE[:2],  # SecurityMiddleware e CabecalhosDeSeguranca: valem também para os arquivos estáticos
     "whitenoise.middleware.WhiteNoiseMiddleware",
-    *MIDDLEWARE[1:],
+    *MIDDLEWARE[2:],
 ]
+WHITENOISE_ALLOW_ALL_ORIGINS = False  # nenhum outro site precisa ler o CSS, o JS ou as fontes daqui
 
 STORAGES = {
     "default": {"BACKEND": "apps.ops.armazenamento.ArmazenamentoNoBanco"},

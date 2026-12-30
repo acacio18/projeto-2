@@ -26,8 +26,10 @@ def test_reprova_medio_e_alto(tmp_path, capsys, riscos, codigo):
 
 
 def test_achado_aceito_nao_reprova(tmp_path, monkeypatch):
-    monkeypatch.setattr(resumo_zap, "ACEITOS", {"10002": "motivo"})
+    monkeypatch.setattr(resumo_zap, "ACEITOS", {("10002", "/usuarios/"): "motivo"})
     assert resumo_zap.principal([_relatorio(tmp_path, "visitante", "2")]) == 0
+    assert resumo_zap.principal([_relatorio(tmp_path, "visitante", "2", uri="http://x/outra/")]) == 1
+    assert resumo_zap.principal([_relatorio(tmp_path, "visitante", "3")]) == 1  # outra regra, mesmo endereço
 
 
 def test_relatorio_ausente_e_varredura_que_nao_entrou(tmp_path, capsys):
