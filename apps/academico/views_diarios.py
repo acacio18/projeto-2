@@ -172,7 +172,10 @@ def editar(request, pk):
     if request.method == "POST" and form.is_valid():
         try:
             servicos.salvar_diario(
-                por=request.user, diario=Diario.objects.get(pk=pk), dados=form.cleaned_data, request=request
+                por=request.user,
+                diario=get_object_or_404(Diario, pk=pk),
+                dados=form.cleaned_data,
+                request=request,
             )
         except ValidationError as erro:
             form.add_error(None, " ".join(erro.messages))
@@ -180,7 +183,7 @@ def editar(request, pk):
             messages.success(request, "Alterações salvas.")
             return redirect("diarios:detalhe", pk=pk)
     contexto = _contexto_formulario(
-        form, f"Diário {Diario.objects.get(pk=pk).codigo}", "diarios:detalhe", pk=pk
+        form, f"Diário {get_object_or_404(Diario, pk=pk).codigo}", "diarios:detalhe", pk=pk
     )
     contexto["excluir_url"] = "diarios:excluir"
     contexto["objeto"] = diario

@@ -15,6 +15,7 @@ from apps.auditoria.registro import registrar
 from apps.contas import escopo
 from apps.importacao.arquivos import _ler_com_limite, _limite_pdf, motivo_para_recusar_pdf
 from apps.importacao.leitura.modelo import ErroDeLeitura
+from apps.ops.gravacao import TRAVA_DAS_FOTOS, um_de_cada_vez
 
 
 @dataclass
@@ -62,6 +63,7 @@ def receber_carometro(*, por, arquivo_enviado, request=None) -> ResultadoDoCarom
     resultado = ResultadoDoCarometro()
     antigos = []
     with transaction.atomic():
+        um_de_cada_vez(TRAVA_DAS_FOTOS)
         for lida in lidas:
             if lida.jpeg is None:
                 resultado.sem_foto.append(lida.nome or lida.matricula)

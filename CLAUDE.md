@@ -137,6 +137,8 @@ $env:DJANGO_SETTINGS_MODULE='config.settings.prod'; .\.venv\Scripts\python manag
   - grave eventos só por `registro.registrar()` (ou `registrar_uma_vez`, para o que pode se repetir muito): `EventoAuditoria.save` numera e assina (`apps/auditoria/cadeia.py`). Tipo novo exige migração, um grupo em `apps/auditoria/formularios.GRUPOS` e um cenário em `tests/auditoria/test_catalogo.py`;
   - não mude o conteúdo assinado (`cadeia._conteudo`) nem a `AUDITORIA_CHAVE`: os eventos antigos passariam a acusar adulteração;
   - endereço novo precisa entrar em `tests/test_matriz_de_acesso.py` (telas e ações por 6 tipos de pessoa);
+  - número vindo do endereço (`request.GET`) só por `apps.ops.enderecos.numero_inteiro` (o `isdigit()` aceita "²"), e matrícula na rota só por `<matricula:...>`, nunca `<str:...>`; `tests/test_parametros_estranhos.py` manda lixo em todos os parâmetros que cada tela lê;
+  - registro com campo único grava por `apps.ops.gravacao.salvar_conferido` (clique duplo vira aviso, não erro 500), e a gravação de boletins e fotos usa `um_de_cada_vez`; provas com pedidos simultâneos em `tests/test_envios_simultaneos.py`;
   - a CSP bloqueia estilo e script em linha; os testes de navegador falham se houver violação (`tests/e2e/conftest.py`), e um `<style>` injetado por teste também é barrado;
   - o IP vem de `apps/contas/rede.ip_do_cliente` (cabeçalho do proxy só por `CABECALHO_DO_IP`); limites em `apps/contas/limites.py`;
   - o log passa por `apps/ops/logs.py` (tira e-mail, matrícula, token e link de senha);

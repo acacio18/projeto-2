@@ -114,7 +114,10 @@ def curso_editar(request, pk):
     if request.method == "POST" and form.is_valid():
         try:
             servicos.salvar_curso(
-                por=request.user, curso=Curso.objects.get(pk=pk), dados=form.cleaned_data, request=request
+                por=request.user,
+                curso=get_object_or_404(Curso, pk=pk),
+                dados=form.cleaned_data,
+                request=request,
             )
         except ValidationError as erro:
             form.add_error(None, " ".join(erro.messages))
@@ -123,7 +126,7 @@ def curso_editar(request, pk):
             return redirect("cadastros:curso", pk=pk)
     contexto = {
         "form": form,
-        "titulo": f"Editar curso {Curso.objects.get(pk=pk).codigo}",
+        "titulo": f"Editar curso {get_object_or_404(Curso, pk=pk).codigo}",
         "voltar": ("cadastros:curso", pk),
         "excluir_url": "cadastros:curso_excluir",
         "objeto": curso,
@@ -288,7 +291,8 @@ def editar(request, tipo, pk):
     form = cadastro.formulario(request.POST or None, instance=objeto, usuario=request.user)
     if request.method == "POST" and form.is_valid():
         try:
-            cadastro.salvar(request.user, cadastro.modelo.objects.get(pk=pk), form.cleaned_data, request)
+            atual = get_object_or_404(cadastro.modelo, pk=pk)  # pode ter sido excluído agora há pouco
+            cadastro.salvar(request.user, atual, form.cleaned_data, request)
         except ValidationError as erro:
             form.add_error(None, " ".join(erro.messages))
         else:
@@ -296,7 +300,7 @@ def editar(request, tipo, pk):
             return redirect(f"cadastros:{tipo}")
     contexto = {
         "form": form,
-        "titulo": f"Editar {cadastro.nome} {cadastro.modelo.objects.get(pk=pk)}",
+        "titulo": f"Editar {cadastro.nome} {get_object_or_404(cadastro.modelo, pk=pk)}",
         "voltar": (f"cadastros:{tipo}", None),
         "excluir_url": f"cadastros:{cadastro.nome}_excluir",
         "objeto": objeto,

@@ -23,6 +23,7 @@ from apps.contas import escopo
 from apps.contas.models import Perfil
 from apps.importacao.models import Importacao, MetodoExtracao, StatusImportacao
 from apps.notas.models import RegistroBimestral, ResultadoAluno
+from apps.ops.gravacao import TRAVA_DOS_BOLETINS, um_de_cada_vez
 
 ESQUEMA_SUPORTADO = 1
 
@@ -105,6 +106,7 @@ def preencher_versao(
         raise ValidationError(
             f"Formato de dados não suportado (esquema {dados.get('esquema')!r}).", code="esquema"
         )
+    um_de_cada_vez(TRAVA_DOS_BOLETINS)  # dois diários da mesma turma criariam o mesmo estudante
     diario = _diario_para(por, dados)
     repetida = (
         diario.importacoes.filter(sha256=importacao.sha256)

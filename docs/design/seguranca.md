@@ -57,7 +57,7 @@ O sistema não guarda CPF, endereço, telefone nem dado de saúde.
 |---|---|---|
 | A01 Quebra de controle de acesso | OK | Política única em `escopo.py`. Matriz de 60 telas e 11 ações por 6 tipos de pessoa (`tests/test_matriz_de_acesso.py`) e das operações da API (`tests/api/test_contrato.py`). Registro alheio responde 404, igual a um inexistente |
 | A02 Falhas criptográficas | OK | Senhas em Argon2, token da API só como SHA-256, HTTPS obrigatório em produção, cookies seguros. HSTS de 1 ano no Render; na configuração genérica (`prod.py`) ele vem desligado, para ser ligado com o HTTPS do servidor. Backups em AES-256-GCM |
-| A03 Injeção | OK | Só ORM e SQL com parâmetros; escape automático nos templates; CSP sem código em linha; CSV e Excel protegidos contra fórmula |
+| A03 Injeção | OK | Só ORM e SQL com parâmetros; escape automático nos templates; CSP sem código em linha; CSV e Excel protegidos contra fórmula. Valor inválido no endereço vira 404 ou é ignorado, nunca erro 500 (`apps/ops/enderecos.py`, `tests/test_parametros_estranhos.py`) |
 | A04 Projeto inseguro | OK | Limites por conta, por IP e por e-mail; notas só valem depois de conferidas; versões imutáveis |
 | A05 Configuração insegura | OK, com exceção | `DEBUG` desligado; CSP e demais cabeçalhos em toda resposta. Exceção: a página `/api/` aceita estilo em linha, que o Swagger UI exige (script em linha, não) |
 | A06 Componentes vulneráveis | OK, com exceção | pip-audit a cada push. Exceção antiga e justificada: Pillow GHSA-rr9w-vmjp-9cg9 |

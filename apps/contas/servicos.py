@@ -23,6 +23,7 @@ from apps.auditoria.models import TipoEvento
 from apps.auditoria.registro import registrar
 from apps.contas import escopo
 from apps.contas.models import Perfil
+from apps.ops.gravacao import salvar_conferido
 
 CAMPOS_EDITAVEIS = ("nome", "email", "perfil")
 
@@ -39,8 +40,7 @@ def criar_usuario(*, por, nome, email, perfil, request=None):
     modelo = get_user_model()
     usuario = modelo(nome=nome.strip(), email=email, perfil=perfil)
     usuario.set_unusable_password()
-    usuario.full_clean()
-    usuario.save()
+    salvar_conferido(usuario)
     registrar(TipoEvento.USUARIO_CRIADO, request=request, usuario=por, objeto=usuario, perfil=usuario.perfil)
     return usuario
 
@@ -65,7 +65,7 @@ def alterar_usuario(*, por, alvo, nome, email, perfil, request=None):
     }
     if not mudancas:
         return alvo
-    alvo.save()
+    salvar_conferido(alvo)
     registrar(TipoEvento.USUARIO_ALTERADO, request=request, usuario=por, objeto=alvo, mudancas=mudancas)
     return alvo
 

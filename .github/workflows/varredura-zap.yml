@@ -134,5 +134,9 @@ jobs:
           ruim=0
           python3 tests/apoio/resumo_zap.py saida/visitante.json saida/administrador.json || ruim=1
           erros=$(docker logs interno 2>&1 | grep -o "Internal Server Error: .*" | sort | uniq -c | sort -rn | head -n 5 | tr '\n' ';')
-          if [ -n "$erros" ]; then echo "::error title=Erros 500 durante a varredura::$erros"; ruim=1; fi
+          if [ -n "$erros" ]; then
+            causas=$(docker logs interno 2>&1 | grep -oE "^[A-Za-z_.0-9]+(Error|Exception|Violation): .*" | cut -c1-160 | sort | uniq -c | sort -rn | head -n 5 | tr '\n' ';')
+            echo "::error title=Erros 500 durante a varredura::$erros Causas: $causas"
+            ruim=1
+          fi
           exit "$ruim"

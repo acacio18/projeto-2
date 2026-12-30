@@ -14,6 +14,7 @@ from apps.academico.models import CoordenacaoCurso, Curso, Diario, Disciplina, T
 from apps.auditoria.models import TipoEvento
 from apps.auditoria.registro import registrar
 from apps.contas import escopo
+from apps.ops.gravacao import salvar_conferido
 
 CAMPOS = {
     Curso: ["codigo", "nome"],
@@ -58,15 +59,16 @@ def _salvar(*, por, instancia, dados: dict, request, verificar) -> models.Model:
     for campo, valor in dados.items():
         setattr(instancia, campo, valor)
     verificar(instancia)
+    if nova:
+        salvar_conferido(instancia)
+        valores = _instantaneo(instancia)
+        registrar(TipoEvento.CADASTRO_CRIADO, request=request, usuario=por, objeto=instancia, valores=valores)
+        return instancia
     instancia.full_clean()
     depois = _instantaneo(instancia)
-    if nova:
-        instancia.save()
-        registrar(TipoEvento.CADASTRO_CRIADO, request=request, usuario=por, objeto=instancia, valores=depois)
-        return instancia
     mudancas = {c: {"antes": antes[c], "depois": depois[c]} for c in depois if antes[c] != depois[c]}
     if mudancas:
-        instancia.save()
+        salvar_conferido(instancia)
         registrar(
             TipoEvento.CADASTRO_ALTERADO, request=request, usuario=por, objeto=instancia, mudancas=mudancas
         )
@@ -124,8 +126,7 @@ def excluir_curso(*, por, curso, request=None) -> None:
 def vincular_coordenador(*, por, curso, usuario, request=None) -> CoordenacaoCurso:
     _so_admin(por)(curso)
     vinculo = CoordenacaoCurso(curso=curso, usuario=usuario)
-    vinculo.full_clean()
-    vinculo.save()
+    salvar_conferido(vinculo)
     registrar(
         TipoEvento.COORDENACAO_ADICIONADA,
         request=request,
