@@ -9,6 +9,7 @@ from django.views.decorators.http import require_GET
 from apps.analytics import comparacoes
 from apps.analytics.apresentacao import numero
 from apps.contas import escopo
+from apps.ops.enderecos import numero_inteiro
 
 
 def _svg(valor) -> str:
@@ -56,13 +57,13 @@ def comparar(request):
     escolhidos = visiveis.none()
     atalho = None
     if request.GET.get("base"):
-        base = escopo.obter_visivel(visiveis, request.GET["base"])
+        base = escopo.obter_visivel(visiveis, numero_inteiro(request.GET["base"]))
         modo = request.GET.get("modo", "")
         escolhidos = comparacoes.diarios_do_atalho(request.user, base, modo)
         atalho = {"base": base, "titulo": comparacoes.ATALHOS.get(modo, "")}
     elif request.GET.getlist("diarios"):
-        ids = [i for i in request.GET.getlist("diarios") if i.isdigit()]
-        escolhidos = visiveis.filter(pk__in=ids)
+        ids = [numero_inteiro(i) for i in request.GET.getlist("diarios")]
+        escolhidos = visiveis.filter(pk__in=[i for i in ids if i is not None])
     marcados = set(escolhidos.values_list("pk", flat=True))
     resultado = comparacoes.comparar_diarios(escolhidos) if marcados else None
     com_vigente = visiveis.filter(importacoes__vigente=True).select_related("disciplina", "turma").distinct()

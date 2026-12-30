@@ -11,6 +11,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_GET
 
 from apps.contas import escopo
+from apps.ops.enderecos import numero_inteiro
 from apps.paineis import estudante, historico, perfil, turma
 
 
@@ -21,8 +22,7 @@ def inicio(request):
 @login_required
 @require_GET
 def painel(request):
-    ano = request.GET.get("ano", "")
-    contexto = perfil.painel(request.user, int(ano) if ano.isdigit() else None)
+    contexto = perfil.painel(request.user, numero_inteiro(request.GET.get("ano")))
     return render(request, "paineis/painel.html", contexto)
 
 

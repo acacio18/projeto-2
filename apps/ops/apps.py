@@ -2,6 +2,9 @@ from datetime import datetime, time, timedelta
 
 from django.apps import AppConfig
 from django.db.models.signals import post_migrate
+from django.urls import register_converter
+
+from apps.ops.enderecos import Matricula
 
 ROTINA = "rotina-diaria-de-seguranca"
 SINAL = "sinal-de-vida-da-fila"
@@ -40,4 +43,5 @@ class OpsConfig(AppConfig):
     verbose_name = "Operação"
 
     def ready(self):
+        register_converter(Matricula, "matricula")  # antes de qualquer urls.py ser lido
         post_migrate.connect(agendar_rotina, sender=self, dispatch_uid="ops_rotina_diaria")

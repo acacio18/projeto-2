@@ -15,7 +15,7 @@ urlpatterns = [
     path("diarios/", include("apps.academico.urls_diarios")),
     path("importacoes/", include("apps.importacao.urls")),
     path("cadastros/", include("apps.academico.urls_cadastros")),
-    path("estudantes/<str:matricula>/foto/", foto, name="foto_do_estudante"),
+    path("estudantes/<matricula:matricula>/foto/", foto, name="foto_do_estudante"),
     path("relatorios/", include("apps.relatorios.urls")),
     path("auditoria/", include("apps.auditoria.urls")),
     path("api/", include("apps.api.urls")),

@@ -21,6 +21,7 @@ from apps.auditoria.models import TipoEvento
 from apps.auditoria.registro import registrar
 from apps.contas import escopo
 from apps.importacao.models import Importacao, StatusImportacao
+from apps.ops.enderecos import numero_inteiro
 from apps.relatorios import conjunto, formatos, pdf
 from apps.relatorios.models import Formato, RelatorioNaFila, StatusRelatorio, Tipo
 
@@ -70,9 +71,7 @@ def obter_alvo(usuario, tipo, *, versao=None, **busca) -> Alvo:
     confirmadas = Importacao.objects.filter(diario=objeto, status=StatusImportacao.CONFIRMADA)
     if versao is None:
         return Alvo(tipo, objeto, confirmadas.filter(vigente=True).first())
-    if not str(versao).isdigit():
-        raise Http404
-    return Alvo(tipo, objeto, get_object_or_404(confirmadas, pk=versao))
+    return Alvo(tipo, objeto, get_object_or_404(confirmadas, pk=numero_inteiro(versao)))
 
 
 def tem_notas(usuario, alvo: Alvo) -> bool:

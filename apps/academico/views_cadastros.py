@@ -26,6 +26,7 @@ from apps.academico.formularios import (
 from apps.academico.models import Curso, Disciplina, Turma
 from apps.api.servicos import clientes_ativos
 from apps.contas import escopo
+from apps.ops.enderecos import numero_inteiro
 
 POR_PAGINA = 25
 
@@ -264,7 +265,8 @@ def novo(request, tipo):
     cadastro = CADASTROS[tipo]
     if not escopo.cursos_gerenciaveis(request.user).exists():
         raise PermissionDenied
-    inicial = {"curso": request.GET.get("curso")} if request.GET.get("curso") else None
+    curso = numero_inteiro(request.GET.get("curso"))
+    inicial = {"curso": curso} if curso else None
     form = cadastro.formulario(request.POST or None, initial=inicial, usuario=request.user)
     if request.method == "POST" and form.is_valid():
         try:

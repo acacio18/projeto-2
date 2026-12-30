@@ -133,6 +133,6 @@ jobs:
           tail -n 15 saida/*.log
           ruim=0
           python3 tests/apoio/resumo_zap.py saida/visitante.json saida/administrador.json || ruim=1
-          erros=$(docker logs interno 2>&1 | grep "Internal Server Error" | sort | uniq -c | sort -rn | head -n 5 | tr '\n' ';')
+          erros=$(docker logs interno 2>&1 | grep -o "Internal Server Error: .*" | sort | uniq -c | sort -rn | head -n 5 | tr '\n' ';')
           if [ -n "$erros" ]; then echo "::error title=Erros 500 durante a varredura::$erros"; ruim=1; fi
           exit "$ruim"
